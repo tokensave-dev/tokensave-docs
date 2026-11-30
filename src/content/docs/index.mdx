@@ -1,0 +1,31 @@
+---
+title: TokenSave documentation
+description: Install, configure and use TokenSave's local code intelligence tools.
+template: splash
+hero:
+  tagline: Semantic code intelligence for AI coding agents.
+  actions:
+    - text: Get started
+      link: /getting-started/installation/
+      icon: right-arrow
+    - text: Product website
+      link: https://tokensave.dev/
+      variant: minimal
+---
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+TokenSave builds a local semantic knowledge graph of your codebase and exposes focused search, context and relationship analysis to supported coding agents.
+
+<CardGrid stagger>
+  <Card title="Getting started" icon="rocket" href="/getting-started/installation/">
+    Install TokenSave, connect an agent and initialize a project.
+  </Card>
+  <Card title="CLI and MCP" icon="terminal" href="/reference/cli/">
+    Browse command examples and the maintained tool references.
+  </Card>
+  <Card title="Integrations" icon="puzzle" href="/integrations/agents/">
+    Configure supported agents and understand the plugin project status.
+  </Card>
+</CardGrid>
+
+The product website, comparisons, benchmark landing page, announcements and community resources are at [tokensave.dev](https://tokensave.dev/). The CLI repository retains engineering documentation and Rust API details.

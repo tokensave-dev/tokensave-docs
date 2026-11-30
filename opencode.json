@@ -1,0 +1,13 @@
+{
+  "mcp": {
+    "servers": {
+      "tokensave": {
+        "type": "local",
+        "command": [
+          "/home/andrea-tontini/.cargo/bin/tokensave",
+          "serve"
+        ]
+      }
+    }
+  }
+}
