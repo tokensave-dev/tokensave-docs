@@ -1,0 +1,26 @@
+name: Docs CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: docs-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_DEPLOY_CONTEXT: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run links
+      - run: npm run check
+      - run: npm run build
+      - run: grep -q 'noindex, nofollow' dist/index.html

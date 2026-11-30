@@ -1,0 +1,20 @@
+:root {
+  --sl-color-accent-low: #12331d;
+  --sl-color-accent: #3fb950;
+  --sl-color-accent-high: #b7f5c2;
+  --sl-font: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.site-title {
+  font-weight: 750;
+}
+
+.header a[href="https://tokensave.dev"] {
+  white-space: nowrap;
+}
+
+@media (max-width: 50rem) {
+  .header a[href="https://tokensave.dev"] {
+    display: none;
+  }
+}
