@@ -16,14 +16,14 @@ Choose one installation method:
 | macOS (Homebrew) | `brew install aovestdipaperino/tap/tokensave` |
 | Windows (Scoop) | `scoop bucket add tokensave https://github.com/aovestdipaperino/scoop-bucket`<br>`scoop install tokensave` |
 
-You can also download a [prebuilt binary](https://github.com/aovestdipaperino/tokensave/releases/latest) and add it to your `PATH`.
+You can also download a [prebuilt binary](https://github.com/tokensave-dev/tokensave-cli/releases/latest) and add it to your `PATH`.
 
 ### Installing from upstream master
 
 To install the latest unreleased code directly from the upstream `master` branch instead of the published crates.io release:
 
 ```bash
-cargo install --git https://github.com/aovestdipaperino/tokensave.git --branch master --locked --force
+cargo install --git https://github.com/tokensave-dev/tokensave-cli.git --branch master --locked --force
 ```
 
 This builds the current `master` branch from source. It may include changes not yet published in a stable release and requires the Rust toolchain.
@@ -55,19 +55,19 @@ After installing, connect your agent with `tokensave install` (see
 
 ## Trying the beta
 
-The [beta branch](https://github.com/aovestdipaperino/tokensave/tree/beta) has new,
+The [beta branch](https://github.com/tokensave-dev/tokensave-cli/tree/beta) has new,
 improved queries, including optimized search ranking, graph analysis, and
-indexing cleanup. See the [beta changelog](https://github.com/aovestdipaperino/tokensave/blob/beta/CHANGELOG.md)
+indexing cleanup. See the [beta changelog](https://github.com/tokensave-dev/tokensave-cli/blob/beta/CHANGELOG.md)
 for details.
 
 Install it from source:
 
 ```bash
-cargo install --git https://github.com/aovestdipaperino/tokensave.git --branch beta --locked --force
+cargo install --git https://github.com/tokensave-dev/tokensave-cli.git --branch beta --locked --force
 ```
 
 For builds with isolated beta storage, follow the
-[database compatibility guide](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md) when initializing beta
+[database compatibility guide](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/DATABASE-COMPATIBILITY.md) when initializing beta
 or returning to stable. Existing shared databases are preserved; beta uses a fresh
 index under `.tokensave/beta/`.
 
@@ -110,7 +110,7 @@ Run `tokensave install` to see the underlying error. The version markers advance
 
 **Brew / cargo fallback.** External upgrades that replace the binary outside of `tokensave upgrade` — `brew upgrade tokensave` or `cargo install tokensave` — are detected the same way: if the running version is newer than the last version that performed an install, the reinstall runs on the next launch just as it would after a self-upgrade.
 
-See [TOKENSAVE-VERSIONING.md](https://github.com/aovestdipaperino/tokensave/blob/master/TOKENSAVE-VERSIONING.md) for why tokensave diverges from SemVer (encoding maintenance in the version is what makes zero-touch upgrades possible), the marker mechanics, the independent database schema version, and the maintainer rules for cutting releases.
+See [TOKENSAVE-VERSIONING.md](https://github.com/tokensave-dev/tokensave-cli/blob/master/TOKENSAVE-VERSIONING.md) for why tokensave diverges from SemVer (encoding maintenance in the version is what makes zero-touch upgrades possible), the marker mechanics, the independent database schema version, and the maintainer rules for cutting releases.
 
 ### Upgrading from 5.x
 
@@ -184,10 +184,10 @@ Development commands use debug builds; installation uses optimized release outpu
 only (`cargo install --path . --locked`). `target/debug` is never an installation input.
 
 For local development on Linux and macOS, the optional
-[`scripts/dev-build` runner](https://github.com/aovestdipaperino/tokensave/blob/master/CONTRIBUTING.md#optional-blaze-for-local-builds-and-tests)
+[`scripts/dev-build` runner](https://github.com/tokensave-dev/tokensave-cli/blob/master/CONTRIBUTING.md#optional-blaze-for-local-builds-and-tests)
 prefers Blaze when it is installed and usable, with Cargo fallback.
 `scripts/dev-build --cargo test --workspace --locked` explicitly selects Cargo;
 `TOKENSAVE_BUILD_RUNNER=cargo` selects it for a shell session. Windows keeps
 Cargo. CI, releases, installation and final PR validation use the Cargo commands
-above. See the [Blaze evaluation](https://github.com/aovestdipaperino/tokensave/blob/master/docs/BLAZE-EVALUATION.md) for setup, command
+above. See the [Blaze evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/BLAZE-EVALUATION.md) for setup, command
 selection, compatibility coverage and measurements.
