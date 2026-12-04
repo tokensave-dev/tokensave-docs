@@ -32,7 +32,7 @@ If the graph tools cannot answer a question, find the active database in `.token
 
 ### Tool gaps
 
-If a tokensave tool could answer a question natively but does not, suggest the user file an issue at https://github.com/aovestdipaperino/tokensave with any sensitive or proprietary code stripped from the description.
+If a tokensave tool could answer a question natively but does not, suggest the user file an issue at https://github.com/tokensave-dev/tokensave-cli with any sensitive or proprietary code stripped from the description.
 
 
 <!-- tokensave rules end -->
