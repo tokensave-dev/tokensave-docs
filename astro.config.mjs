@@ -12,7 +12,7 @@ export default defineConfig({
       description: "Installation, configuration and technical guides for TokenSave.",
       favicon: "/favicon.svg",
       social: [
-        { icon: "github", label: "GitHub", href: "https://github.com/aovestdipaperino/tokensave" },
+        { icon: "github", label: "GitHub", href: "https://github.com/tokensave-dev/tokensave-cli" },
       ],
       customCss: ["./src/styles/custom.css"],
       sidebar: [
