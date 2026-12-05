@@ -1,6 +1,6 @@
 /*
- * Palette and typography of tokensave.dev (tokensave-website/src/layouts/SiteLayout.astro).
- * The website has a single dark theme, so the docs force dark mode (see ThemeProvider.astro).
+ * Palettes and typography of tokensave.dev (tokensave-website/src/layouts/SiteLayout.astro).
+ * Both sites offer the same Dark/Light/Auto picker; keep the colours below in sync with the website.
  */
 :root {
   color-scheme: dark;
@@ -38,6 +38,32 @@
 
   --sl-font: ui-monospace, SFMono-Regular, Consolas, monospace;
   --sl-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* Light palette: the same values as the website's :root[data-theme="light"]. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --ts-bg: #ffffff;
+  --ts-card: #f6f8fa;
+  --ts-border: #d0d7de;
+  --ts-text: #1f2328;
+  --ts-muted: #59636e;
+  --ts-green: #1a7f37;
+  --ts-green-hover: #116329;
+  --ts-focus: #0969da;
+
+  --sl-color-gray-1: #1f2328;
+  --sl-color-gray-2: #31373d;
+  --sl-color-gray-3: var(--ts-muted);
+  --sl-color-gray-4: #818b98;
+  --sl-color-gray-5: var(--ts-border);
+  --sl-color-gray-6: var(--ts-card);
+  --sl-color-gray-7: var(--ts-card);
+
+  --sl-color-accent-low: #dafbe1;
+  --sl-color-accent-high: var(--ts-green-hover);
+  --sl-color-text-invert: var(--ts-bg);
 }
 
 :focus-visible {
