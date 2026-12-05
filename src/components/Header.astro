@@ -1,0 +1,65 @@
+---
+// Based on Starlight's Header, with the tokensave.dev main navigation and no theme toggle.
+import Search from '@astrojs/starlight/components/Search.astro';
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import { siteNav } from './siteNav';
+---
+
+<div class="header">
+	<div class="title-wrapper sl-flex"><SiteTitle /></div>
+	<div class="sl-flex print:hidden"><Search /></div>
+	<div class="sl-hidden md:sl-flex print:hidden right-group">
+		<nav aria-label="Main navigation" class="site-nav">
+			{siteNav.map(({ href, label, current }) => (
+				<a href={href} aria-current={current ? 'true' : undefined}>{label}</a>
+			))}
+		</nav>
+		<div class="sl-flex social-icons"><SocialIcons /></div>
+	</div>
+</div>
+
+<style>
+	.header {
+		display: flex;
+		gap: var(--sl-nav-gap);
+		justify-content: space-between;
+		align-items: center;
+		height: 100%;
+	}
+	.title-wrapper {
+		overflow: clip;
+		padding: 0.25rem;
+		margin: -0.25rem;
+		min-width: 0;
+	}
+	.right-group,
+	.social-icons {
+		gap: 1rem;
+		align-items: center;
+	}
+	.social-icons::before {
+		content: '';
+		height: 2rem;
+		border-inline-start: 1px solid var(--sl-color-hairline-light);
+	}
+	@media (min-width: 50rem) {
+		:global(:root[data-has-sidebar]) {
+			--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+		}
+		:global(:root:not([data-has-toc])) {
+			--__toc-width: 0rem;
+		}
+		.header {
+			display: grid;
+			grid-template-columns: auto 1fr auto;
+			align-content: center;
+		}
+	}
+	/* The full link list needs room; below this width the links move to the mobile menu. */
+	@media (max-width: 72rem) {
+		.site-nav {
+			display: none;
+		}
+	}
+</style>

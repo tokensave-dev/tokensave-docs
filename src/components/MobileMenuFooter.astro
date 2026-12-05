@@ -1,0 +1,35 @@
+---
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import { siteNav } from './siteNav';
+---
+
+<div class="mobile-preferences">
+	<nav aria-label="Main navigation" class="site-nav">
+		{siteNav.map(({ href, label, current }) => (
+			<a href={href} aria-current={current ? 'true' : undefined}>{label}</a>
+		))}
+	</nav>
+	<div class="social-icons"><SocialIcons /></div>
+</div>
+
+<style>
+	.mobile-preferences {
+		border-top: 1px solid var(--sl-color-hairline-light);
+		padding: 0.5rem 0;
+	}
+	.site-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem 1rem;
+		padding-block: 0.75rem;
+	}
+	.social-icons {
+		display: flex;
+		gap: 1rem;
+		align-items: center;
+		padding-block: 0.75rem;
+	}
+	.social-icons:empty {
+		display: none;
+	}
+</style>

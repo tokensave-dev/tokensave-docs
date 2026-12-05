@@ -11,6 +11,15 @@ export default defineConfig({
       title: "TokenSave Docs",
       description: "Installation, configuration and technical guides for TokenSave.",
       favicon: "/favicon.svg",
+      logo: { src: "./src/assets/logo.png", alt: "" },
+      // Match tokensave.dev: one dark theme, no light/dark toggle, same code highlighting.
+      expressiveCode: { themes: ["github-dark-default"] },
+      components: {
+        Header: "./src/components/Header.astro",
+        MobileMenuFooter: "./src/components/MobileMenuFooter.astro",
+        ThemeProvider: "./src/components/ThemeProvider.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
+      },
       social: [
         { icon: "github", label: "GitHub", href: "https://github.com/tokensave-dev/tokensave-cli" },
       ],

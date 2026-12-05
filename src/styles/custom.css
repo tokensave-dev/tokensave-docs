@@ -1,20 +1,110 @@
+/*
+ * Palette and typography of tokensave.dev (tokensave-website/src/layouts/SiteLayout.astro).
+ * The website has a single dark theme, so the docs force dark mode (see ThemeProvider.astro).
+ */
 :root {
+  color-scheme: dark;
+
+  --ts-bg: #0d1117;
+  --ts-card: #161b22;
+  --ts-border: #30363d;
+  --ts-text: #e6edf3;
+  --ts-muted: #9da7b1;
+  --ts-green: #3fb950;
+  --ts-green-hover: #8ce99a;
+  --ts-focus: #58a6ff;
+
+  --sl-color-white: var(--ts-text);
+  --sl-color-gray-1: #e6edf3;
+  --sl-color-gray-2: #c9d1d9;
+  --sl-color-gray-3: var(--ts-muted);
+  --sl-color-gray-4: #6e7681;
+  --sl-color-gray-5: var(--ts-border);
+  --sl-color-gray-6: var(--ts-card);
+  --sl-color-black: var(--ts-bg);
+
   --sl-color-accent-low: #12331d;
-  --sl-color-accent: #3fb950;
-  --sl-color-accent-high: #b7f5c2;
+  --sl-color-accent: var(--ts-green);
+  --sl-color-accent-high: var(--ts-green-hover);
+
+  --sl-color-text: var(--sl-color-gray-2);
+  --sl-color-text-accent: var(--ts-green);
+  --sl-color-bg: var(--ts-bg);
+  --sl-color-bg-nav: var(--ts-bg);
+  --sl-color-bg-sidebar: var(--ts-bg);
+  --sl-color-bg-inline-code: var(--ts-card);
+  --sl-color-hairline-light: var(--ts-border);
+  --sl-color-hairline: var(--ts-border);
+
   --sl-font: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --sl-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 
+:focus-visible {
+  outline: 3px solid var(--ts-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Brand: logo in a 32px box followed by the name, as on the website. */
 .site-title {
-  font-weight: 750;
+  gap: 0.65rem;
+  color: var(--ts-text);
+  font-size: var(--sl-text-base);
+  font-weight: 800;
+}
+.site-title img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.site-title:hover {
+  color: var(--ts-text);
 }
 
-.header a[href="https://tokensave.dev"] {
+/* Website navigation: green links, current section underlined in green. */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+.site-nav a {
+  color: var(--ts-green);
+  text-decoration: none;
   white-space: nowrap;
 }
+.site-nav a:hover {
+  color: var(--ts-green-hover);
+}
+.site-nav a[aria-current] {
+  color: var(--ts-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--ts-green);
+  text-underline-offset: 0.2em;
+}
 
-@media (max-width: 50rem) {
-  .header a[href="https://tokensave.dev"] {
-    display: none;
+/* Content links match the website. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--ts-green);
+  text-underline-offset: 0.2em;
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  color: var(--ts-green-hover);
+}
+
+/* Sidebar: current page highlighted like a website card. */
+.sidebar-content a[aria-current="page"] {
+  background-color: var(--ts-card);
+  color: var(--ts-text);
+  box-shadow: inset 3px 0 0 var(--ts-green);
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .site-nav a[aria-current] {
+    text-decoration-color: currentColor;
   }
 }
