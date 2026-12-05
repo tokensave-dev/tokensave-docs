@@ -50,7 +50,13 @@ export default defineConfig({
             { label: "Open Knowledge Format", link: "/reference/okf/" },
           ],
         },
-        { label: "Core engine", link: "/architecture/core/" },
+        {
+          label: "More",
+          items: [
+            { label: "Core engine", link: "/architecture/core/" },
+            { label: "FAQ", link: "/troubleshooting/faq/" },
+          ],
+        },
       ],
       head: [
         { tag: "meta", attrs: { name: "theme-color", content: "#0d1117" } },
