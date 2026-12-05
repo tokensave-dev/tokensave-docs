@@ -1,5 +1,6 @@
 ---
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { siteNav } from './siteNav';
 ---
 
@@ -9,7 +10,10 @@ import { siteNav } from './siteNav';
 			<a href={href} aria-current={current ? 'true' : undefined}>{label}</a>
 		))}
 	</nav>
-	<div class="social-icons"><SocialIcons /></div>
+	<div class="preferences">
+		<div class="social-icons"><SocialIcons /></div>
+		<ThemeSelect />
+	</div>
 </div>
 
 <style>
@@ -22,6 +26,13 @@ import { siteNav } from './siteNav';
 		flex-wrap: wrap;
 		gap: 0.6rem 1rem;
 		padding-block: 0.75rem;
+	}
+	.preferences {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		column-gap: 1rem;
 	}
 	.social-icons {
 		display: flex;

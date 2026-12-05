@@ -1,8 +1,9 @@
 ---
-// Based on Starlight's Header, with the tokensave.dev main navigation and no theme toggle.
+// Based on Starlight's Header, with the tokensave.dev main navigation.
 import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { siteNav } from './siteNav';
 ---
 
@@ -16,6 +17,7 @@ import { siteNav } from './siteNav';
 			))}
 		</nav>
 		<div class="sl-flex social-icons"><SocialIcons /></div>
+		<ThemeSelect />
 	</div>
 </div>
 
