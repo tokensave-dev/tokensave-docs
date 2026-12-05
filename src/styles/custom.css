@@ -1,6 +1,6 @@
 /*
  * Palettes and typography of tokensave.dev (tokensave-website/src/layouts/SiteLayout.astro).
- * Both sites offer the same Dark/Light/Auto picker; keep the colours below in sync with the website.
+ * Both sites share the same sun/moon theme toggle and palettes; keep the colours below in sync with the website.
  */
 :root {
   color-scheme: dark;
@@ -38,6 +38,9 @@
 
   --sl-font: ui-monospace, SFMono-Regular, Consolas, monospace;
   --sl-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --theme-toggle-color: var(--ts-muted);
+  --theme-toggle-hover: var(--ts-text);
 }
 
 /* Light palette: the same values as the website's :root[data-theme="light"]. */

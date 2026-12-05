@@ -36,3 +36,14 @@ If a tokensave tool could answer a question natively but does not, suggest the u
 
 
 <!-- tokensave rules end -->
+
+## Theme toggle
+
+tokensave.dev (`tokensave-dev.github.io` repository) and docs.tokensave.dev (`tokensave-docs` repository) share one theme toggle. Keep its behaviour, look and colours identical on both sites:
+
+- **Default: system theme.** With no saved choice, the page follows `prefers-color-scheme` and updates live when the system theme changes. Never force a theme.
+- **Sun and moon icon button.** A single native `<button>` in the header: a sun in the dark theme (its name is "Switch to light theme"), a moon in the light theme ("Switch to dark theme"). No dropdown, no "Auto" option, no text label.
+- **Clicking switches theme** and saves the choice in `localStorage` under `tokensave-theme`. When the new theme equals the system theme, the saved choice is removed instead, so the page follows the system again.
+- **No flash.** `ThemeInit.astro` applies the theme inline in `<head>`, before first paint, and sets `data-theme="dark|light"` on `<html>`. Style themes with `:root[data-theme="light"]`.
+- **Shared files.** `src/components/ThemeToggle.astro` and `src/components/ThemeInit.astro` must be byte-for-byte identical in both repositories: change them in both in the same change. Each site only sets `--theme-toggle-color` and `--theme-toggle-hover`.
+- **Shared palettes.** Dark: `#0d1117` background, `#161b22` panels, `#30363d` borders, `#e6edf3` text, `#9da7b1` muted, `#3fb950` green. Light: `#ffffff`, `#f6f8fa`, `#d0d7de`, `#1f2328`, `#59636e`, `#1a7f37`. Both themes must meet WCAG 2.2 AA contrast.

@@ -1,0 +1,17 @@
+---
+// Shared by tokensave.dev and docs.tokensave.dev: keep this file identical in both repositories.
+// Applies the theme before first paint: the saved choice if there is one, otherwise the system theme.
+---
+
+<script is:inline>
+	(() => {
+		let theme;
+		try {
+			theme = localStorage.getItem('tokensave-theme');
+		} catch {}
+		if (theme !== 'light' && theme !== 'dark') {
+			theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+		}
+		document.documentElement.dataset.theme = theme;
+	})();
+</script>
