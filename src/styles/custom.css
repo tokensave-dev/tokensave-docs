@@ -137,3 +137,96 @@
     text-decoration-color: currentColor;
   }
 }
+
+/*
+ * Mermaid diagrams (astro-mermaid). Mermaid's own light/dark themes are recoloured with the
+ * site palette, so diagrams follow the theme toggle like the rest of the page. The !important
+ * flags are needed to win over the styles Mermaid inlines in each SVG.
+ */
+pre.mermaid {
+  --diagram-fill: var(--ts-card);
+  --diagram-group: color-mix(in srgb, var(--ts-card) 50%, var(--ts-bg));
+  --diagram-stroke: var(--ts-border);
+  --diagram-line: var(--ts-muted);
+  --diagram-text: var(--ts-text);
+  --diagram-accent: var(--ts-green);
+  background: transparent !important;
+  border: 1px solid var(--ts-border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+}
+pre.mermaid svg {
+  max-width: 100%;
+  height: auto;
+  font-family: var(--sl-font-mono) !important;
+}
+pre.mermaid :is(.nodeLabel, .edgeLabel, .label, text, span, p) {
+  color: var(--diagram-text) !important;
+  fill: var(--diagram-text) !important;
+}
+/* Flowchart and ER nodes, clusters and edges */
+pre.mermaid .node :is(rect, polygon, circle, ellipse, path.basic, path.label-container),
+pre.mermaid .node.default > path,
+pre.mermaid .row-rect-odd path,
+pre.mermaid .row-rect-even path {
+  fill: var(--diagram-fill) !important;
+  stroke: var(--diagram-stroke) !important;
+}
+pre.mermaid .node .outer-path path,
+pre.mermaid .node path.outer-path {
+  fill: var(--diagram-group) !important;
+  stroke: var(--diagram-stroke) !important;
+}
+pre.mermaid .node .divider path {
+  stroke: var(--diagram-stroke) !important;
+}
+pre.mermaid .row-rect-odd path {
+  fill: var(--diagram-group) !important;
+}
+pre.mermaid .cluster rect {
+  fill: var(--diagram-group) !important;
+  stroke: var(--diagram-stroke) !important;
+}
+pre.mermaid :is(.flowchart-link, .relationshipLine) {
+  stroke: var(--diagram-line) !important;
+}
+pre.mermaid :is(.arrowMarkerPath, marker path) {
+  fill: var(--diagram-line) !important;
+  stroke: var(--diagram-line) !important;
+}
+pre.mermaid marker.er path,
+pre.mermaid marker.er circle {
+  fill: none !important;
+}
+pre.mermaid :is(.edgeLabel, .labelBkg, .edgeLabel rect, .edgeLabel p, .labelBkg p) {
+  background-color: var(--ts-bg) !important;
+  fill: var(--ts-bg) !important;
+}
+/* Sequence diagrams */
+pre.mermaid :is(rect.actor, .labelBox) {
+  fill: var(--diagram-fill) !important;
+  stroke: var(--diagram-stroke) !important;
+}
+pre.mermaid :is(.actor-line, .loopLine) {
+  stroke: var(--diagram-stroke) !important;
+}
+pre.mermaid :is(.messageLine0, .messageLine1) {
+  stroke: var(--diagram-line) !important;
+}
+pre.mermaid #arrowhead path,
+pre.mermaid [id$="-arrowhead"] path {
+  fill: var(--diagram-line) !important;
+  stroke: var(--diagram-line) !important;
+}
+pre.mermaid :is(.loopText, .loopText > tspan, .labelText, .labelText > tspan) {
+  fill: var(--diagram-accent) !important;
+}
+pre.mermaid [id$="sequencenumber"] circle,
+pre.mermaid #sequencenumber circle {
+  fill: var(--diagram-accent) !important;
+  stroke: var(--diagram-accent) !important;
+}
+pre.mermaid text.sequenceNumber {
+  fill: var(--ts-bg) !important;
+}

@@ -6,6 +6,8 @@ title: "Indexing and Freshness"
 
 How tokensave builds the graph, finds the project you are in, keeps the index fresh, and decides what gets indexed.
 
+For diagrams of the indexing pipeline, incremental sync and freshness triggers, see [How TokenSave works](/architecture/overview/).
+
 ## Indexing a project
 
 ```bash
@@ -15,8 +17,9 @@ tokensave init
 
 This creates a `.tokensave/` directory with the knowledge graph database. After `init`, use `tokensave sync` to incrementally update -- only changed files are re-indexed. A repository you start with `git init` can also be initialized for you; see [Automatic initialization](#automatic-initialization).
 
-The [user guide](/getting-started/installation/#your-first-index) covers skipped folders,
-`.gitignore` handling, forced re-indexing, and diagnosing slow syncs.
+[Project exclusions](/guides/configuration/#project-exclusions) covers skipped folders and
+`.gitignore` handling, [`tokensave sync`](/reference/cli/#tokensave-sync) covers forced re-indexing,
+and [Indexing is slow](/guides/troubleshooting/#indexing-is-slow) covers diagnosing slow syncs.
 
 ## Keeping state outside the repository
 
@@ -86,6 +89,8 @@ The MCP server and the agent hooks resolve the project the same way. Search path
 
 ## Index freshness
 
+The diagram in [What keeps the index fresh](/architecture/overview/#what-keeps-the-index-fresh) shows how the mechanisms below fit together.
+
 By default, tokensave keeps the graph up to date without a background daemon or an OS-level file watcher. An [opt-in filesystem watcher](#opt-in-filesystem-watcher) can be turned on for `tokensave serve`; it adds to the mechanisms below rather than replacing them.
 
 **On-demand staleness check.** Every MCP tool call checks whether any indexed files have been modified since the last sync. If stale files are found, they are re-extracted before the tool response is returned. A 30-second cooldown prevents back-to-back calls from re-walking the tree on every keystroke.
@@ -106,7 +111,7 @@ chmod +x .git/hooks/post-commit .git/hooks/post-checkout
 ```
 
 `tokensave install` can also set up global hooks; see
-[Keeping the Index Fresh](/getting-started/installation/#keeping-the-index-fresh) in the user guide.
+[`tokensave githooks`](/reference/cli/#tokensave-githooks) in the CLI reference.
 
 ### Opt-in filesystem watcher
 
@@ -122,7 +127,10 @@ watcher_debounce = "2s"           # quiet period before a burst is applied
 or for one run with `tokensave serve --watch`. `watcher_debounce` accepts `"500ms"`, `"2s"`, `"1m"` or a bare number of seconds, and is clamped to 50 ms – 60 s; an invalid value falls back to 2 s with a warning.
 
 ```mermaid
-flowchart LR
+flowchart TB
+    accTitle: Filesystem watcher
+    accDescr: Operating system notifications go into a bounded queue, after dropping changes in .git, .tokensave and editor temporary files. Events are debounced into a batch. In-scope files in the batch go to the incremental sync. An overflow, a watcher error, or an added or removed directory turns the batch into a bounded reconciliation scan instead.
+
     OS[OS notifications] -->|drop .git, .tokensave,<br/>editor temp files| Q[bounded queue]
     Q -->|debounce| B[batch]
     B -->|in-scope files| S[incremental sync]
@@ -152,7 +160,7 @@ Platform notes and limits:
 
 Tree-sitter grammars are compiled C/C++ code. They occasionally hit an internal assertion or otherwise terminate the process by paths that Rust panic handling cannot intercept. As of v4.3.0, every file is parsed inside a short-lived worker subprocess: if a grammar segfaults, calls `abort()`, or hits a stack overflow, only the worker dies. The pool respawns it, the offending file is logged and skipped, and `sync` keeps going.
 
-The worker is a hidden `extract-worker` subcommand authenticated against the parent via a 256-bit per-spawn token, required as both a `TOKENSAVE_WORKER_TOKEN` env var and as the first 32 bytes received on stdin. Direct invocation by users fails. Worker concurrency follows `cpu_usage` in `.tokensave/config.json`: `low` uses one worker, `balanced` (default) uses half the available CPUs rounded up, and `performance` uses all available CPUs. The first `tokensave init` on a machine benchmarks it once and saves the recommended profile in `~/.tokensave/benchmark.toml`, which every project without its own `cpu_usage` reuses; `tokensave config benchmark [--force|--show|--reset]` manages that result, and `TOKENSAVE_CPU_USAGE` or a global `cpu_usage` in `~/.tokensave/config.toml` override it (see the [user guide](/getting-started/installation/#cpu-usage-profiles)). `memory_usage` independently limits simultaneous extraction parsers: `low` uses one, `balanced` (default) at most two, and `performance` retains the CPU ceiling. An automatic preflight check can further lower parser concurrency when physical RAM headroom is limited, including in `performance` mode. This reduces parser memory at a possible throughput cost; total graph memory remains proportional to the project, so it is not a hard RAM cap. `TOKENSAVE_WORKERS` can lower the subprocess limit further. These limits are not CPU-percentage caps. Restart the MCP server after changing the profile; opt out of subprocess isolation with `TOKENSAVE_DISABLE_SUBPROCESS=1`.
+The worker is a hidden `extract-worker` subcommand authenticated against the parent via a 256-bit per-spawn token, required as both a `TOKENSAVE_WORKER_TOKEN` env var and as the first 32 bytes received on stdin. Direct invocation by users fails. Worker concurrency follows `cpu_usage` in `.tokensave/config.json`: `low` uses one worker, `balanced` (default) uses half the available CPUs rounded up, and `performance` uses all available CPUs. The first `tokensave init` on a machine benchmarks it once and saves the recommended profile in `~/.tokensave/benchmark.toml`, which every project without its own `cpu_usage` reuses; `tokensave config benchmark [--force|--show|--reset]` manages that result, and `TOKENSAVE_CPU_USAGE` or a global `cpu_usage` in `~/.tokensave/config.toml` override it (see [`tokensave tune`](/reference/cli/#tokensave-tune) and [`tokensave config`](/reference/cli/#tokensave-config)). `memory_usage` independently limits simultaneous extraction parsers: `low` uses one, `balanced` (default) at most two, and `performance` retains the CPU ceiling. An automatic preflight check can further lower parser concurrency when physical RAM headroom is limited, including in `performance` mode. This reduces parser memory at a possible throughput cost; total graph memory remains proportional to the project, so it is not a hard RAM cap. `TOKENSAVE_WORKERS` can lower the subprocess limit further. These limits are not CPU-percentage caps. Restart the MCP server after changing the profile; opt out of subprocess isolation with `TOKENSAVE_DISABLE_SUBPROCESS=1`.
 
 Edit primitives (`tokensave_str_replace`, `tokensave_insert_at`, etc.) still run in-process: they target one file at a time where subprocess overhead would dominate, and an extractor crash there is immediately visible to the agent.
 
@@ -170,7 +178,6 @@ disabled mappings fail sync with a configuration error. Aliases override built-i
 extension associations and artifact tracking. Use existing `project.json`
 `entries` with `language` for file/glob overrides, which take priority over
 aliases. Run `tokensave sync` after editing mappings (`sync -f` also works).
-See the [configuration guide](/getting-started/installation/#custom-language-extensions).
 
 ## Default excludes
 
