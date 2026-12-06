@@ -108,7 +108,7 @@ Preview a project-local uninstall with `tokensave uninstall --local --dry-run`. 
 
 To accept or skip the Git hooks without a prompt, add `--git-hook yes` or `--git-hook no`. Use `tokensave githooks` to inspect them, or `tokensave githooks off` to remove them.
 
-For agent-specific instructions, see [Connecting to Your Agent](/getting-started/installation/#connecting-to-your-agent).
+For every `install` option, see [`tokensave install`](/reference/cli/#tokensave-install) in the CLI reference.
 
 ## What install writes for Claude Code
 
