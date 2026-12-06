@@ -12,23 +12,31 @@ hero:
       link: https://tokensave.dev/
       variant: minimal
 ---
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 TokenSave builds a local semantic knowledge graph of your codebase and exposes focused search, context and relationship analysis to supported coding agents.
 
-<CardGrid stagger>
-  <Card title="Getting started" icon="rocket" href="/getting-started/installation/">
-    Install TokenSave, connect an agent and initialize a project.
-  </Card>
-  <Card title="CLI and MCP" icon="terminal" href="/reference/cli/">
-    Browse command examples and the maintained tool references.
-  </Card>
-  <Card title="Integrations" icon="puzzle" href="/integrations/agents/">
-    Configure supported agents and understand the plugin project status.
-  </Card>
-  <Card title="How TokenSave works" icon="open-book" href="/architecture/overview/">
-    Diagrams of the components, indexing pipeline, sync, MCP request flow and branch indexes.
-  </Card>
+<CardGrid>
+  <LinkCard
+    title="Getting started"
+    href="/getting-started/installation/"
+    description="Install TokenSave, connect an agent and initialize a project."
+  />
+  <LinkCard
+    title="CLI and MCP"
+    href="/reference/cli/"
+    description="Browse command examples and the maintained tool references."
+  />
+  <LinkCard
+    title="Integrations"
+    href="/integrations/agents/"
+    description="Configure supported agents and understand the plugin project status."
+  />
+  <LinkCard
+    title="How TokenSave works"
+    href="/architecture/overview/"
+    description="Diagrams of the components, indexing pipeline, sync, MCP request flow and branch indexes."
+  />
 </CardGrid>
 
 The product website, comparisons, benchmark landing page, announcements and community resources are at [tokensave.dev](https://tokensave.dev/). The CLI repository retains engineering documentation and Rust API details.
