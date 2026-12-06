@@ -47,3 +47,14 @@ tokensave.dev (`tokensave-dev.github.io` repository) and docs.tokensave.dev (`to
 - **No flash.** `ThemeInit.astro` applies the theme inline in `<head>`, before first paint, and sets `data-theme="dark|light"` on `<html>`. Style themes with `:root[data-theme="light"]`.
 - **Shared files.** `src/components/ThemeToggle.astro` and `src/components/ThemeInit.astro` must be byte-for-byte identical in both repositories: change them in both in the same change. Each site only sets `--theme-toggle-color` and `--theme-toggle-hover`.
 - **Shared palettes.** Dark: `#0d1117` background, `#161b22` panels, `#30363d` borders, `#e6edf3` text, `#9da7b1` muted, `#3fb950` green. Light: `#ffffff`, `#f6f8fa`, `#d0d7de`, `#1f2328`, `#59636e`, `#1a7f37`. Both themes must meet WCAG 2.2 AA contrast.
+
+## Diagrams
+
+Architecture and behavior diagrams are Mermaid code blocks (```` ```mermaid ````), rendered in the browser by `astro-mermaid` (bundled, no CDN). `src/content/docs/architecture/overview.md` holds the main set.
+
+- **Accurate.** Draw what the code does, not what a design document says: check behavior against the `tokensave-cli` and `tokensave-core` sources (and the released version) before changing a diagram. Say so in the text when behavior differs between versions.
+- **Accessible.** Every diagram starts with `accTitle:` and `accDescr:`; the description states everything the diagram shows, in prose. Keep the surrounding text understandable without the image. `tests/diagrams.test.js` enforces both.
+- **Readable at column width.** The content column is about 650 px. Prefer `flowchart TB`, keep label lines under about 20 characters with `<br/>`, and keep sequence messages short. A diagram much wider than ~800 px is scaled down until its text is unreadable: split it or simplify it.
+- **Themed by the site.** Do not set colours, `style` or `classDef` in diagrams. `src/styles/custom.css` recolours Mermaid's light and dark themes with the site palette, so diagrams follow the theme toggle.
+- **Reserved words.** Do not use Mermaid keywords such as `graph`, `end` or `subgraph` as node IDs; the test checks the common ones.
+- **Check it renders.** Mermaid reports syntax errors only in the browser console. After `npm run build`, open the page with `npm run preview` in both themes and check that every diagram renders.

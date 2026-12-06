@@ -1,12 +1,27 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import sitemap from "@astrojs/sitemap";
+import mermaid from "astro-mermaid";
 
 export default defineConfig({
   site: "https://docs.tokensave.dev",
   output: "static",
   integrations: [
     sitemap(),
+    // Renders ```mermaid blocks in the browser (bundled, no CDN). autoTheme follows the
+    // sun/moon toggle via data-theme; colours are aligned with the site palette in custom.css.
+    // Must come before Starlight so the blocks are converted before Expressive Code sees them.
+    mermaid({
+      theme: "dark",
+      autoTheme: true,
+      enableLog: false,
+      mermaidConfig: {
+        fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace",
+        // Mermaid measures labels narrower than monospace renders them; give labels room.
+        flowchart: { curve: "basis", htmlLabels: true, wrappingWidth: 240, padding: 10, nodeSpacing: 30, rankSpacing: 40 },
+        sequence: { mirrorActors: false, wrap: true, width: 120, actorMargin: 30, messageMargin: 30, boxMargin: 8 },
+      },
+    }),
     starlight({
       title: "TokenSave Docs",
       description: "Installation, configuration and technical guides for TokenSave.",
@@ -60,11 +75,15 @@ export default defineConfig({
           ],
         },
         {
-          label: "More",
+          label: "Architecture",
           items: [
+            { label: "How TokenSave works", link: "/architecture/overview/" },
             { label: "Core engine", link: "/architecture/core/" },
-            { label: "FAQ", link: "/troubleshooting/faq/" },
           ],
+        },
+        {
+          label: "More",
+          items: [{ label: "FAQ", link: "/troubleshooting/faq/" }],
         },
       ],
       head: [

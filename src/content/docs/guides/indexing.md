@@ -6,6 +6,8 @@ title: "Indexing and Freshness"
 
 How tokensave builds the graph, finds the project you are in, keeps the index fresh, and decides what gets indexed.
 
+For diagrams of the indexing pipeline, incremental sync and freshness triggers, see [How TokenSave works](/architecture/overview/).
+
 ## Indexing a project
 
 ```bash
@@ -86,6 +88,8 @@ The MCP server and the agent hooks resolve the project the same way. Search path
 
 ## Index freshness
 
+The diagram in [What keeps the index fresh](/architecture/overview/#what-keeps-the-index-fresh) shows how the mechanisms below fit together.
+
 By default, tokensave keeps the graph up to date without a background daemon or an OS-level file watcher. An [opt-in filesystem watcher](#opt-in-filesystem-watcher) can be turned on for `tokensave serve`; it adds to the mechanisms below rather than replacing them.
 
 **On-demand staleness check.** Every MCP tool call checks whether any indexed files have been modified since the last sync. If stale files are found, they are re-extracted before the tool response is returned. A 30-second cooldown prevents back-to-back calls from re-walking the tree on every keystroke.
@@ -122,7 +126,10 @@ watcher_debounce = "2s"           # quiet period before a burst is applied
 or for one run with `tokensave serve --watch`. `watcher_debounce` accepts `"500ms"`, `"2s"`, `"1m"` or a bare number of seconds, and is clamped to 50 ms – 60 s; an invalid value falls back to 2 s with a warning.
 
 ```mermaid
-flowchart LR
+flowchart TB
+    accTitle: Filesystem watcher
+    accDescr: Operating system notifications go into a bounded queue, after dropping changes in .git, .tokensave and editor temporary files. Events are debounced into a batch. In-scope files in the batch go to the incremental sync. An overflow, a watcher error, or an added or removed directory turns the batch into a bounded reconciliation scan instead.
+
     OS[OS notifications] -->|drop .git, .tokensave,<br/>editor temp files| Q[bounded queue]
     Q -->|debounce| B[batch]
     B -->|in-scope files| S[incremental sync]
