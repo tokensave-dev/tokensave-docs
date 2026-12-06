@@ -1,6 +1,6 @@
 ---
 title: How TokenSave works
-description: Architecture diagrams of TokenSave — components, indexing pipeline, incremental sync, data model, MCP request flow, index freshness and branch indexes.
+description: Architecture diagrams of TokenSave — components, layers, the MCP server, indexing pipeline, incremental sync, data model, tool-call flow, index freshness and branch indexes.
 ---
 
 # How TokenSave works
@@ -48,23 +48,33 @@ flowchart TB
 
 ## Inside the binary
 
-The binary has two layers. The **application layer** is everything specific to the command line and to agents. The **engine** does the code intelligence and depends on nothing in the application layer. From TokenSave 8.0, the engine is published separately as the [`tokensave-core`](/architecture/core/) crate; in 7.x it is compiled into the same crate.
+The binary has three layers. Each depends only on the layers below it:
+
+- The **command line** layer holds what is specific to running `tokensave` by hand: the commands, agent setup, upgrades and the `serve` entry point.
+- The **MCP layer** speaks the Model Context Protocol to agents and holds the tool definitions, the agent hook decisions and the cross-project registry in `~/.tokensave/global.db`.
+- The **engine** does the code intelligence. It depends on nothing above it. Both layers above call it through the `TokenSave` facade: the MCP server for tool calls, and CLI commands such as `tokensave sync` directly.
+
+From TokenSave 8.0 these layers are separate crates: `tokensave`, `tokensave-mcp` and [`tokensave-core`](/architecture/core/). In 7.x they are compiled into one crate; the behavior described on this page is the same in both.
 
 ```mermaid
 flowchart TB
     accTitle: Layers inside the tokensave binary
-    accDescr: The application layer contains the CLI commands, the MCP server, agent integrations, git hooks, token accounting and update checks. It calls the engine through the TokenSave facade. The engine contains extraction, reference resolution, sync, storage, graph queries and context assembly, and configuration and state. Extraction uses tree-sitter grammars and storage uses the libSQL database.
+    accDescr: The command line layer, the tokensave crate, contains the CLI commands, agent setup, upgrades and the serve entry point. It uses the MCP layer, the tokensave-mcp crate from 8.0, which contains the MCP server with its tool definitions and handlers, the agent hook decisions, and the project registry and savings ledger in global.db. The MCP layer uses the engine through the TokenSave facade; CLI commands such as sync also call the facade directly. The engine, tokensave-core from 8.0, contains extraction, reference resolution, sync, storage, graph queries and context assembly, and configuration and state. Extraction uses tree-sitter grammars and storage uses the libSQL database.
 
-    subgraph app["Application layer · tokensave crate"]
+    subgraph app["Command line · tokensave"]
         cmd["CLI commands"]
-        mcp["MCP server<br/>tools · handlers"]
         agents["Agent setup<br/>install · doctor"]
-        hooks["Git hooks"]
-        acct["Token accounting"]
-        upd["Update checks"]
-        cmd ~~~ hooks
-        mcp ~~~ acct
-        agents ~~~ upd
+        upd["Upgrades"]
+        serveentry["serve<br/>entry point"]
+        cmd ~~~ upd
+        agents ~~~ serveentry
+    end
+
+    subgraph mcplayer["MCP layer · tokensave-mcp from 8.0"]
+        direction LR
+        mcp["MCP server<br/>tools · handlers"]
+        hooks["Agent hooks<br/>search guidance"]
+        registry["Registry<br/>global.db"]
     end
 
     facade["TokenSave facade<br/>open · sync · query"]
@@ -81,10 +91,89 @@ flowchart TB
         sync ~~~ config
     end
 
-    app --> facade --> core
+    app --> mcplayer --> facade --> core
     core --> ts["tree-sitter<br/>grammars"]
     core --> libsql[("libSQL")]
 ```
+
+## The MCP server
+
+Agents use TokenSave through its MCP server, `tokensave serve`. [MCP](https://modelcontextprotocol.io/) (Model Context Protocol) is the standard way coding agents call external tools. You never start the server yourself: `tokensave install` [registers it](/integrations/agents/) in your agent's configuration, and the agent starts it as a child process when a session begins.
+
+- **stdio, not a network port.** The agent and the server exchange JSON-RPC 2.0 messages over the server's standard input and output. Nothing listens on the network, and only the agent that started a server can talk to it. Diagnostics go to standard error, which many agents keep in their MCP logs.
+- **One server per agent session.** Each session starts its own server. Several servers can have the same project open at once: they read the same index, and the sync lock lets only one of them write at a time. `tokensave servers` lists the servers running on the machine.
+- **What the server offers.** It answers the MCP methods `initialize`, `tools/list`, `tools/call`, `resources/list`, `resources/read` and `ping`. The tools are the [MCP tools](/reference/mcp/). The resources are read-only summaries: `tokensave://status`, `tokensave://files`, `tokensave://overview`, `tokensave://branches` and `tokensave://schema`.
+
+### Lifecycle of a server
+
+```mermaid
+sequenceDiagram
+    accTitle: Lifecycle of the MCP server
+    accDescr: The agent starts tokensave serve as a child process. The server picks its default project, opens the index and records itself in the server registry, then starts a catch-up sync in the background. The agent sends initialize and the server answers with its capabilities and instructions. The agent asks for the tool list and gets the core tools plus tokensave_more. Then the agent calls tools, as many times as it needs. The server exits when the agent closes its standard input, when the agent process is gone, when it receives a termination signal, or after an idle timeout if one is set.
+
+    autonumber
+    participant A as Agent
+    participant S as tokensave serve
+    participant E as Engine
+
+    A->>S: start process (stdio)
+    S->>S: pick default project
+    S->>E: open index
+    S-)E: catch-up sync, in background
+    A->>S: initialize
+    S-->>A: capabilities · instructions
+    A->>S: tools/list
+    S-->>A: core tools + tokensave_more
+    loop each tool call
+        A->>S: tools/call
+        S->>E: query
+        E-->>S: result
+        S-->>A: result
+    end
+    A->>S: close stdin
+    S->>S: exit
+```
+
+1. **Start.** The agent launches `tokensave serve`, usually with the project folder as its working directory. Setting `TOKENSAVE_DISABLE_SERVER=true` in the server's environment makes it exit at once, to [turn TokenSave off for a project](/guides/troubleshooting/#disabling-tokensave-for-specific-projects).
+2. **Pick a project.** The server chooses the project it answers for by default (next section), opens its index and records itself in the server registry.
+3. **Catch up.** A background sync picks up changes made while no agent was attached. The first answers do not wait for it. With the [filesystem watcher](/guides/indexing/#opt-in-filesystem-watcher) turned on, the watcher starts after this sync.
+4. **Handshake.** `initialize` returns the server's capabilities and short instructions for the agent. `tools/list` returns the core tools plus `tokensave_more`, which lists the other tool areas (`analysis`, `edit`, `git`, `memory`, `navigate`) on demand, to keep the tool schemas the agent pays for small. `"tools": "full"` in `.tokensave/config.json` lists every tool, and `disabled_tool_areas` in `~/.tokensave/config.toml` hides areas. See [Listing fewer tools](/reference/mcp/#listing-fewer-tools).
+5. **Serve.** Each `tools/call` runs as shown in [How an agent's tool call is answered](#how-an-agents-tool-call-is-answered).
+6. **Exit.** The server stops when the agent closes its standard input, when it receives a termination signal, or, on Linux and macOS, within 30 seconds of the agent process exiting. `--idle-timeout-secs N` also stops it after `N` seconds without a request; that is off by default, and meant for agents that leave servers running.
+
+### Which project a server answers for
+
+```mermaid
+flowchart TB
+    accTitle: How the MCP server picks its default project
+    accDescr: If serve was started with --path, the server uses the project at that path, or has no default project if that folder has no index. Otherwise it walks up from the working directory to the nearest .tokensave directory, initializing a git repository first when auto_init allows it. If that finds nothing, it tries the main checkout of a linked worktree, then a project registered in global.db, then the roots the agent sends in initialize. If none matches, the server runs with no default project, and each call must name a project with graph_root or come from an agent that reports its roots.
+
+    start(["tokensave serve"])
+    path["--path given?"]
+    walk["Index above the<br/>working directory?"]
+    wt["Linked worktree of<br/>an indexed checkout?"]
+    reg["Registered project<br/>matches?"]
+    roots["initialize roots<br/>match a project?"]
+    explicit(["That project,<br/>or none"])
+    found(["Default project"])
+    none(["No default project<br/>calls use graph_root"])
+
+    start --> path
+    path -->|yes| explicit
+    path -->|no| walk
+    walk -->|no| wt
+    wt -->|no| reg
+    reg -->|no| roots
+    roots -->|no| none
+    walk -->|yes| found
+    wt -->|yes| found
+    reg -->|yes| found
+    roots -->|yes| found
+```
+
+- **Usually the working directory decides.** Agents start the server in the project folder, so the nearest `.tokensave/` above it is the project. From a subfolder, the server still finds the project root and limits listings to that subfolder by default.
+- **Fallbacks** cover agents that start servers from another folder, such as an editor launched from your home directory: the main checkout of a linked worktree, a project registered in `~/.tokensave/global.db` (the only one, or the one that contains or sits under the working directory), and the `roots` some agents send in `initialize`.
+- **No default project is not an error.** The server keeps running. A call can still name any indexed project with `graph_root`, and an agent that supports MCP roots is answered from the project that contains them. See [Which project a call answers](/reference/mcp/#which-project-a-call-answers).
 
 ## From source code to a graph
 

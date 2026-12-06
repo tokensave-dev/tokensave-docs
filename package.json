@@ -9,13 +9,15 @@
     "preview": "astro preview",
     "check": "astro check",
     "links": "node scripts/check-links.mjs",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "anchors": "node scripts/check-anchors.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
     "@astrojs/starlight": "0.43.2",
     "astro": "7.4.13",
     "astro-mermaid": "2.2.1",
+    "github-slugger": "2.0.0",
     "mermaid": "12.4.1"
   },
   "devDependencies": {

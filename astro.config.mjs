@@ -2,6 +2,26 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import sitemap from "@astrojs/sitemap";
 import mermaid from "astro-mermaid";
+import GithubSlugger from "github-slugger";
+import { readFileSync } from "node:fs";
+
+/**
+ * Sidebar links to the sections (## headings) of a long page, so they are
+ * reachable from the left menu at every width. Generated from the Markdown
+ * with the slugger Astro uses for heading IDs, so links follow the headings.
+ */
+function sectionLinks(file, base) {
+  const slugger = new GithubSlugger();
+  const source = readFileSync(new URL(file, import.meta.url), "utf8")
+    .replace(/^---\n[\s\S]*?\n---\n/, "") // frontmatter
+    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, ""); // fenced code: `# …` there is not a heading
+  const headings = [...source.matchAll(/^(#{1,6}) (.+?)\s*#*\s*$/gm)];
+  // Slug every heading in order (as Astro does) so duplicates get the same suffixes.
+  return headings
+    .map(([, hashes, text]) => ({ level: hashes.length, text, slug: slugger.slug(text) }))
+    .filter(({ level }) => level === 2)
+    .map(({ text, slug }) => ({ label: text, link: `${base}#${slug}` }));
+}
 
 export default defineConfig({
   site: "https://docs.tokensave.dev",
@@ -77,7 +97,14 @@ export default defineConfig({
         {
           label: "Architecture",
           items: [
-            { label: "How TokenSave works", link: "/architecture/overview/" },
+            {
+              label: "How TokenSave works",
+              collapsed: true,
+              items: [
+                { label: "Overview", link: "/architecture/overview/" },
+                ...sectionLinks("./src/content/docs/architecture/overview.md", "/architecture/overview/"),
+              ],
+            },
             { label: "Core engine", link: "/architecture/core/" },
           ],
         },
