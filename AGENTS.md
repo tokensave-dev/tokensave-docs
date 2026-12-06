@@ -58,3 +58,8 @@ Architecture and behavior diagrams are Mermaid code blocks (```` ```mermaid ````
 - **Themed by the site.** Do not set colours, `style` or `classDef` in diagrams. `src/styles/custom.css` recolours Mermaid's light and dark themes with the site palette, so diagrams follow the theme toggle.
 - **Reserved words.** Do not use Mermaid keywords such as `graph`, `end` or `subgraph` as node IDs; the test checks the common ones.
 - **Check it renders.** Mermaid reports syntax errors only in the browser console. After `npm run build`, open the page with `npm run preview` in both themes and check that every diagram renders.
+
+## Section links
+
+- **Sidebar sub-links are generated.** `sectionLinks()` in `astro.config.mjs` turns the `##` headings of a page into sidebar links, using the slugger Astro uses for heading IDs. Renaming or adding a `##` heading updates the sidebar; do not list those links by hand.
+- **Check them after building.** `npm run anchors` (run by CI after `npm run build`) fails on any internal `#section` link in the built site, including sidebar and table-of-contents links, whose target heading does not exist.

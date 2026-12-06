@@ -24,4 +24,5 @@ jobs:
       - run: npm run links
       - run: npm run check
       - run: npm run build
+      - run: npm run anchors
       - run: grep -q 'noindex, nofollow' dist/index.html
