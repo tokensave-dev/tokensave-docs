@@ -44,3 +44,14 @@ import { siteNav } from './siteNav';
 		display: none;
 	}
 </style>
+
+<script>
+	// The mobile menu is a popover. A sidebar link to a section of the current
+	// page only scrolls, so close the menu too; otherwise it stays over the section.
+	const sidebar = document.getElementById('starlight__sidebar');
+	sidebar?.addEventListener('click', (event) => {
+		const link = event.target instanceof Element ? event.target.closest('a[href*="#"]') : null;
+		if (!(link instanceof HTMLAnchorElement) || link.pathname !== location.pathname) return;
+		if (sidebar.matches(':popover-open')) sidebar.hidePopover();
+	});
+</script>

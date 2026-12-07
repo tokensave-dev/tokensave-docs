@@ -3,24 +3,71 @@ import starlight from "@astrojs/starlight";
 import sitemap from "@astrojs/sitemap";
 import mermaid from "astro-mermaid";
 import GithubSlugger from "github-slugger";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+
+/** Plain text of a Markdown heading, as it appears in the rendered page. */
+function headingText(markdown) {
+  return markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // links
+    .replace(/`([^`]*)`/g, "$1") // inline code
+    .replace(/(\*\*|__|\*|_)(\S[^*_]*?)\1/g, "$2") // emphasis
+    .replace(/ -- /g, " – ") // smartypants
+    .trim();
+}
 
 /**
- * Sidebar links to the sections (## headings) of a long page, so they are
- * reachable from the left menu at every width. Generated from the Markdown
- * with the slugger Astro uses for heading IDs, so links follow the headings.
+ * Headings (## and ###) of a docs page, with the IDs Astro gives them.
+ * Uses github-slugger, the slugger Astro uses, over every heading in order,
+ * so repeated headings get the same numeric suffixes.
  */
-function sectionLinks(file, base) {
+function headings(page) {
   const slugger = new GithubSlugger();
-  const source = readFileSync(new URL(file, import.meta.url), "utf8")
+  const file = ["md", "mdx"]
+    .map((ext) => new URL(`./src/content/docs/${page}.${ext}`, import.meta.url))
+    .find((url) => existsSync(url));
+  const source = readFileSync(file, "utf8")
     .replace(/^---\n[\s\S]*?\n---\n/, "") // frontmatter
     .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, ""); // fenced code: `# …` there is not a heading
-  const headings = [...source.matchAll(/^(#{1,6}) (.+?)\s*#*\s*$/gm)];
-  // Slug every heading in order (as Astro does) so duplicates get the same suffixes.
-  return headings
-    .map(([, hashes, text]) => ({ level: hashes.length, text, slug: slugger.slug(text) }))
-    .filter(({ level }) => level === 2)
-    .map(({ text, slug }) => ({ label: text, link: `${base}#${slug}` }));
+  return [...source.matchAll(/^(#{1,6}) (.+?)\s*#*\s*$/gm)]
+    .map(([, hashes, markdown]) => {
+      const text = headingText(markdown);
+      return { level: hashes.length, text, slug: slugger.slug(text) };
+    })
+    .filter(({ level }) => level === 2 || level === 3);
+}
+
+/**
+ * A sidebar entry for a docs page. A page with sections becomes a collapsible
+ * group: "Overview" opens the page, then one link per ## section. A section
+ * with ### subsections becomes a group of its own, so every subsection is
+ * reachable from the left menu at every width. Generated from the Markdown, so
+ * the links follow the headings; `npm run anchors` checks them after a build.
+ */
+function page(label, slug) {
+  const base = `/${slug}/`;
+  const sections = [];
+  for (const { level, text, slug: id } of headings(slug)) {
+    const link = { label: text, link: `${base}#${id}` };
+    if (level === 2) sections.push({ ...link, children: [] });
+    else if (sections.length) sections.at(-1).children.push(link);
+  }
+  if (sections.length < 2) return { label, link: base };
+  return {
+    label,
+    collapsed: true,
+    items: [
+      { label: "Overview", link: base },
+      ...sections.map(({ label: text, link, children }) =>
+        children.length === 0
+          ? { label: text, link }
+          : {
+              label: text,
+              collapsed: children.length > 15,
+              items: [{ label: "Overview", link }, ...children],
+            },
+      ),
+    ],
+  };
 }
 
 export default defineConfig({
@@ -65,52 +112,45 @@ export default defineConfig({
         {
           label: "Getting started",
           items: [
-            { label: "Installation", link: "/getting-started/installation/" },
-            { label: "First index", link: "/guides/indexing/" },
+            page("Installation", "getting-started/installation"),
+            page("First index", "guides/indexing"),
           ],
         },
         {
           label: "Guides",
           items: [
-            { label: "Configuration", link: "/guides/configuration/" },
-            { label: "Supported languages", link: "/guides/languages/" },
-            { label: "Privacy", link: "/guides/privacy/" },
-            { label: "Multi-branch indexing", link: "/guides/multi-branch/" },
-            { label: "Troubleshooting", link: "/guides/troubleshooting/" },
+            page("Configuration", "guides/configuration"),
+            page("Supported languages", "guides/languages"),
+            page("Privacy", "guides/privacy"),
+            page("Multi-branch indexing", "guides/multi-branch"),
+            page("Troubleshooting", "guides/troubleshooting"),
           ],
         },
         {
           label: "Integrations",
           items: [
-            { label: "Agent integrations", link: "/integrations/agents/" },
-            { label: "Plugins", link: "/integrations/plugins/" },
+            page("Agent integrations", "integrations/agents"),
+            page("Plugins", "integrations/plugins"),
           ],
         },
         {
           label: "Reference",
           items: [
-            { label: "CLI", link: "/reference/cli/" },
-            { label: "MCP tools", link: "/reference/mcp/" },
-            { label: "Open Knowledge Format", link: "/reference/okf/" },
+            page("CLI", "reference/cli"),
+            page("MCP tools", "reference/mcp"),
+            page("Open Knowledge Format", "reference/okf"),
           ],
         },
         {
           label: "Architecture",
           items: [
-            {
-              label: "How TokenSave works",
-              collapsed: true,
-              items: [
-                { label: "Overview", link: "/architecture/overview/" },
-                ...sectionLinks("./src/content/docs/architecture/overview.md", "/architecture/overview/"),
-              ],
-            },
-            { label: "Core engine & crates", link: "/architecture/core/" },
+            page("How TokenSave works", "architecture/overview"),
+            page("Core engine & crates", "architecture/core"),
           ],
         },
         {
           label: "More",
-          items: [{ label: "FAQ", link: "/troubleshooting/faq/" }],
+          items: [page("FAQ", "troubleshooting/faq")],
         },
       ],
       head: [
