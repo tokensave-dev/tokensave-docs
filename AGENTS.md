@@ -61,5 +61,6 @@ Architecture and behavior diagrams are Mermaid code blocks (```` ```mermaid ````
 
 ## Section links
 
-- **Sidebar sub-links are generated.** `sectionLinks()` in `astro.config.mjs` turns the `##` headings of a page into sidebar links, using the slugger Astro uses for heading IDs. Renaming or adding a `##` heading updates the sidebar; do not list those links by hand.
+- **Sidebar sub-links are generated.** In `astro.config.mjs`, list each docs page with `page(label, slug)`. It reads the page's Markdown and, when the page has two or more `##` sections, turns it into a collapsible group: "Overview" opens the page, then one link per `##` section; a section with `###` subsections becomes a nested group (collapsed when it has more than 15). IDs come from `github-slugger`, the slugger Astro uses. Renaming or adding a heading updates the sidebar; do not list section links by hand.
+- **Mobile menu.** `MobileMenuFooter.astro` closes the mobile menu when a section link of the current page is tapped, since that link only scrolls.
 - **Check them after building.** `npm run anchors` (run by CI after `npm run build`) fails on any internal `#section` link in the built site, including sidebar and table-of-contents links, whose target heading does not exist.
