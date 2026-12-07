@@ -50,29 +50,29 @@ flowchart TB
 
 The binary has three layers. Each depends only on the layers below it:
 
-- The **command line** layer holds what is specific to running `tokensave` by hand: the commands, agent setup, upgrades and the `serve` entry point.
-- The **MCP layer** speaks the Model Context Protocol to agents and holds the tool definitions, the agent hook decisions and the cross-project registry in `~/.tokensave/global.db`.
+- The **command line** layer holds what is specific to running `tokensave` by hand: the commands, agent setup, upgrades, token accounting and the `ServeHost` glue (`auto_init` and optional host services) for `tokensave serve`.
+- The **MCP layer** speaks the Model Context Protocol to agents and holds the stdio `serve` startup (`serve::run`), the tool definitions and handlers, the agent hook decisions and the cross-project registry in `~/.tokensave/global.db`.
 - The **engine** does the code intelligence. It depends on nothing above it. Both layers above call it through the `TokenSave` facade: the MCP server for tool calls, and CLI commands such as `tokensave sync` directly.
 
-From TokenSave 8.0 these layers are separate crates: `tokensave`, `tokensave-mcp` and [`tokensave-core`](/architecture/core/). In 7.x they are compiled into one crate; the behavior described on this page is the same in both.
+From TokenSave 8.0 these layers are separate crates: `tokensave`, `tokensave-mcp` and [`tokensave-core`](/architecture/core/), allowing [native agent plugins](/integrations/plugins/) and [`tokensave-benchmarks`](https://github.com/tokensave-dev/tokensave-benchmarks) to link `tokensave-mcp` and `tokensave-core` directly without the CLI layer. In 7.x they are compiled into one crate; the runtime behavior described on this page is the same in both.
 
 ```mermaid
 flowchart TB
     accTitle: Layers inside the tokensave binary
-    accDescr: The command line layer, the tokensave crate, contains the CLI commands, agent setup, upgrades and the serve entry point. It uses the MCP layer, the tokensave-mcp crate from 8.0, which contains the MCP server with its tool definitions and handlers, the agent hook decisions, and the project registry and savings ledger in global.db. The MCP layer uses the engine through the TokenSave facade; CLI commands such as sync also call the facade directly. The engine, tokensave-core from 8.0, contains extraction, reference resolution, sync, storage, graph queries and context assembly, and configuration and state. Extraction uses tree-sitter grammars and storage uses the libSQL database.
+    accDescr: The command line layer, the tokensave crate, contains the CLI commands, agent setup, upgrades and the ServeHost adapter. It uses the MCP layer, the tokensave-mcp crate from 8.0, which contains the stdio serve startup, the MCP server with its tool definitions and handlers, the agent hook decisions, and the project registry and savings ledger in global.db. Native plugins and benchmarks also link tokensave-mcp directly. The MCP layer uses the engine through the TokenSave facade; CLI commands such as sync also call the facade directly. The engine, tokensave-core from 8.0, contains extraction, reference resolution, sync, storage, graph queries and context assembly, and configuration and state. Extraction uses tree-sitter grammars and storage uses the libSQL database.
 
     subgraph app["Command line · tokensave"]
         cmd["CLI commands"]
         agents["Agent setup<br/>install · doctor"]
         upd["Upgrades"]
-        serveentry["serve<br/>entry point"]
+        serveentry["ServeHost<br/>auto_init · host"]
         cmd ~~~ upd
         agents ~~~ serveentry
     end
 
     subgraph mcplayer["MCP layer · tokensave-mcp from 8.0"]
         direction LR
-        mcp["MCP server<br/>tools · handlers"]
+        mcp["MCP server<br/>serve · tools"]
         hooks["Agent hooks<br/>search guidance"]
         registry["Registry<br/>global.db"]
     end
@@ -356,7 +356,7 @@ flowchart TB
 
 - **On connect**, the MCP server catches up with changes made while no agent was attached, such as a `git pull`, without delaying the first answer.
 - **On every tool call**, the staleness check covers edits made during the session.
-- **Git hooks** cover work done without an agent. Hook-triggered syncs are single-flight: if one is already running, later ones exit at once.
+- **Git hooks** cover work done without an agent. Hook-triggered syncs run one at a time per project: if one is already running, a new hook leaves a rerun request so the active sync makes one more pass when it finishes.
 - **The filesystem watcher** is off by default. Turn it on with `filesystem_watch_enabled`; see [Opt-in filesystem watcher](/guides/indexing/#opt-in-filesystem-watcher).
 
 ## Branches and worktrees
@@ -389,4 +389,4 @@ flowchart TB
 - [Indexing and freshness](/guides/indexing/): project discovery, state directories and every freshness mechanism in detail.
 - [Multi-branch indexing](/guides/multi-branch/): tracking, fallback and cleanup of branch indexes.
 - [MCP tools](/reference/mcp/): what each tool returns.
-- [Core engine](/architecture/core/): the `tokensave-core` crate.
+- [Core engine & shared crates](/architecture/core/): `tokensave-core`, `tokensave-mcp`, native plugins and the benchmark suite.

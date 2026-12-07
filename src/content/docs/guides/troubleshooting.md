@@ -12,11 +12,15 @@ Run a comprehensive health check of your tokensave installation:
 
 ```bash
 tokensave doctor
+tokensave doctor --read-only
+tokensave doctor --agent antigravity --live-mcp
 ```
 
-Checks: binary location, project index, global DB, user config, where project state lives, agent integration (MCP server, hooks, permissions, prompt rules), and network connectivity. If any tool permissions are missing after an upgrade, it tells you to run `tokensave install`. Use `--agent` to check a specific agent only.
+Run `tokensave doctor --read-only` to collect local diagnostics without changing project, machine, or agent configuration. The report checks database paths and project database size from file metadata while skipping SQLite opens, compaction, stale-project cleanup, automatic repairs, and live subprocess or network probes.
 
-Doctor also validates that each installed hook uses the correct tokensave subcommand and auto-repairs broken hooks.
+Checks: binary location, project index (including the periodic integrity-check interval and last result), global DB, user config, where project state lives, agent integration (MCP server, hooks, permissions, prompt rules), and network connectivity. If any tool permissions are missing after an upgrade, it tells you to run `tokensave install`. Use `--agent` to check a specific agent only, or `--live-mcp` (from 8.0.0-rc.3, incompatible with `--read-only`) to also verify a live stdio MCP handshake on supported agents.
+
+Doctor checks an agent integration in full only when tokensave is set up in that agent, sorting supported agents into **Installed**, **Partially installed or incompletely removed**, **Detected without tokensave**, and **Not installed** so unconfigured agents add no false warnings. Doctor also validates that each installed hook uses the correct tokensave subcommand and auto-repairs broken hooks (unless `--read-only` is set).
 
 ## Debug diagnostics
 
@@ -55,8 +59,9 @@ printf '%s\n' '{"tool_name":"Bash","tool_input":{"command":"rg KnownSymbol src/l
 Look for `grep_check`, `grep_classification`, `grep_index_probe`, and
 `grep_decision` events. Together they show the recognized grep program, code
 target eligibility, pattern shape, index lookup result, and final redirect
-decision. The index probe also identifies failures that trigger the hook's
-fail-closed policy.
+decision. The index probe also reports when the index cannot be queried: a missing or empty database keeps the hook's fail-closed deny, while a database that exists but cannot be read counts as a provider error and takes the native-search fallback.
+
+`native_fallback` and `search_fallback` events show the native-search fallback (#1258): a `tokensave_search`, or a pattern of `tokensave_search_batch` (#1336), that fails, cannot run or finds nothing lets one native search for the same query through, while repeated provider errors start a temporary cooldown.
 
 Each diagnostic event is a JSON line with a Unix timestamp in milliseconds,
 severity, subsystem, operation, process ID, and request ID. Match an MCP request's
@@ -127,7 +132,7 @@ tokensave found a `-wal` file beside the database whose page size differs from t
 - If you don't trust where the `.tokensave/` directory came from, delete it and run `tokensave init`
 - Otherwise delete the `-wal` and `-shm` files named in the message and run `tokensave sync --force`
 
-See [Database channel compatibility](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md#wal-sidecar-page-size-check) for details.
+See [Database channel compatibility](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/DATABASE-COMPATIBILITY.md#wal-sidecar-page-size-check) for details.
 
 ## "Access denied (os error 5)" on Windows
 

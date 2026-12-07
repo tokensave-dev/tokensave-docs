@@ -63,9 +63,10 @@ tokensave serve [--idle-timeout-secs N] [--watch]   # Start MCP server (N: exit 
 tokensave servers [--json]         # List running servers and the index each one holds
 tokensave monitor                  # Live TUI showing MCP calls across all projects
 tokensave memory [--clean]         # Per-instance RSS report for all tokensave processes
-tokensave upgrade [--dry-run] [--standalone] # Show installer guidance or verify and upgrade a standalone binary
+tokensave upgrade [--source auto|github|crates] [--dry-run] [--standalone] # Upgrade in place or show installer guidance; release candidates need upgrade_prerelease or an interactive yes
 tokensave channel [stable|beta]    # Show or switch update channel
-tokensave doctor [--agent NAME]    # Check installation health
+tokensave doctor [--agent NAME] [--read-only]  # Check installation health
+tokensave doctor --agent antigravity --live-mcp  # Also run a live stdio MCP handshake check
 tokensave doctor --caveman [--session-id ID]  # Also check Caveman compatibility; JSON report on stdout
 tokensave githooks [on|off] [--local]  # Manage git hooks (--local: this repo only, no core.hooksPath)
 tokensave branch add|list|remove|removeall|gc|set-default   # Multi-branch management
@@ -104,7 +105,7 @@ another directory needs `--rebase-root`. Each document is checked against the
 current sources, including a hash comparison when the SCIP index contains
 document text. Stale, unindexed or malformed documents are skipped and
 counted. See the
-[SCIP evaluation](https://github.com/aovestdipaperino/tokensave/blob/master/docs/scip/README.md)
+[SCIP evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/scip/README.md)
 for the format mapping, limits, and write-enabled fixture experiment.
 
 ## Dependency advisory reachability
@@ -227,7 +228,7 @@ See [Opt-in filesystem watcher](/guides/indexing/#opt-in-filesystem-watcher) for
 
 ## Detailed command reference
 
-This reference follows the upstream [CLI definitions](https://github.com/aovestdipaperino/tokensave/blob/master/src/cli.rs) (source snapshot `01c4b9cded92`, a blob identifier rather than a release version). Installed releases may differ; run `tokensave --help` and `tokensave COMMAND --help` to confirm availability. Square brackets denote optional arguments; uppercase placeholders are values to replace. Run project commands from the repository root unless passing an explicit project path. Quote paths containing spaces on all platforms. Internal hooks and worker commands are deliberately excluded from the public interface.
+This reference follows the upstream [CLI definitions](https://github.com/tokensave-dev/tokensave-cli/blob/master/src/cli.rs) (source snapshot `0baad0619f4a`, a blob identifier rather than a release version). Installed releases may differ; run `tokensave --help` and `tokensave COMMAND --help` to confirm availability. Square brackets denote optional arguments; uppercase placeholders are values to replace. Run project commands from the repository root unless passing an explicit project path. Quote paths containing spaces on all platforms. Internal hooks and worker commands are deliberately excluded from the public interface.
 
 ### Command index
 
@@ -1085,13 +1086,14 @@ Review the selected scope before running this operation. Removal can affect pers
 Check tokensave installation, configuration, and agent integration
 
 ```text
-tokensave doctor [--agent AGENT] [--read-only] [--caveman] [--session-id SESSION_ID]
+tokensave doctor [--agent AGENT] [--read-only] [--live-mcp] [--caveman] [--session-id SESSION_ID]
 ```
 
 | Argument or option | Meaning | Default / constraints |
 | --- | --- | --- |
 | `--agent AGENT` | Check only this agent (default: all agents) | Optional |
 | `--read-only` | Inspect local state without repairs, database opens, or live probes | Off unless supplied |
+| `--live-mcp` | Run a live stdio MCP handshake (`initialize`, `tools/list`, and `tokensave_status` when indexed) against supported agent configs (from 8.0.0-rc.3) | Off unless supplied; Conflicts with `--read-only` |
 | `--caveman` | Also check Caveman compatibility (read-only) and print the per-agent report as JSON on stdout | Off unless supplied |
 | `--session-id SESSION_ID` | Claude Code session whose Caveman mode to report; never inferred | Optional; Requires `--caveman` |
 
@@ -1144,7 +1146,7 @@ tokensave discover --since 7d --json
 
 ### tokensave bench
 
-Run a reproducible retrieval benchmark against the current project.
+Run a reproducible retrieval benchmark against the current project. Multi-repository retrieval, MCP round-trip, indexing and micro-benchmark suites live in the standalone [`tokensave-benchmarks`](https://github.com/tokensave-dev/tokensave-benchmarks) repository.
 
 ```text
 tokensave bench [--queries QUERIES] [--json] [--path PATH] [--max-nodes MAX_NODES]

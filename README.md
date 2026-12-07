@@ -24,8 +24,8 @@ Pull requests run content link validation, Astro diagnostics and a static produc
 ## Content ownership and release sync
 
 - This repository owns public installation, configuration, CLI/MCP, agent, indexing, language, privacy and troubleshooting guidance.
-- The CLI repository retains its README, internal architecture, engineering notes and Rust API documentation.
-- `tokensave-core` and `tokensave-plugins` retain their repository-specific READMEs and implementation documentation; this site links to them and identifies planned work as such.
+- The CLI repository (`tokensave-cli`) retains its README, internal architecture and engineering notes.
+- `tokensave-core`, `tokensave-mcp`, `tokensave-plugins` and `tokensave-benchmarks` retain their repository-specific READMEs, methodology and implementation documentation; this site links to them and identifies preview or planned work as such.
 - When CLI, core or plugin releases change user-visible behavior, submit a docs pull request against the supported release. Examples must match released features; mark beta or planned features explicitly.
 - Do not duplicate product comparisons, news, release notes or community content from the website.
 

@@ -1,8 +1,8 @@
 # Contributing to TokenSave Docs
 
-- Keep technical user guidance here. Product landing pages, comparisons, blog, changelog and community pages belong to [tokensave-website](https://github.com/tokensave-dev/tokensave-website).
+- Keep technical user guidance here. Product landing pages, comparisons, blog, changelog and community pages belong to [tokensave-dev.github.io](https://github.com/tokensave-dev/tokensave-dev.github.io).
 - Verify CLI/MCP examples against a released version; reference its release and flag beta/planned functionality.
-- Keep core Rust API and internal architecture docs with `tokensave-core`; keep plugin development specifics with `tokensave-plugins`. Link rather than duplicating their READMEs.
+- Keep core and MCP Rust API and internal architecture docs with `tokensave-core` and `tokensave-mcp`, benchmark harnesses with `tokensave-benchmarks`, and plugin development specifics with `tokensave-plugins`. Link rather than duplicating their READMEs.
 - Update docs when a CLI/core/plugin release changes user-visible behavior. Review stale examples during each release.
 - Preserve existing docs URLs and anchors, and coordinate old `/docs/*` redirects with website maintainers.
 - Use semantic headings, descriptive links, accessible examples and keyboard-friendly navigation.
