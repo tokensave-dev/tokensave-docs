@@ -2,8 +2,6 @@
 title: "Network Calls and Privacy"
 ---
 
-# Network Calls and Privacy
-
 Every network call tokensave makes, what it sends, and how to opt out.
 
 tokensave's core functionality (indexing, search, graph queries, MCP server) is **100% local** -- your code never leaves your machine.

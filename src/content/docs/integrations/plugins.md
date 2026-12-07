@@ -3,8 +3,6 @@ title: Plugins
 description: Architecture and current status of TokenSave's native agent plugins in tokensave-plugins.
 ---
 
-# TokenSave Plugins
-
 The [`tokensave-plugins` repository](https://github.com/tokensave-dev/tokensave-plugins) provides native integrations for AI coding agents, letting you install, update and remove TokenSave through an agent's own plugin or extension manager without hand-editing configuration files.
 
 The released TokenSave CLI's `tokensave install` command remains the supported production path today; see [Agent Integrations](/integrations/agents/) for current setup across all 21 supported agents. Native plugins are not yet published as tagged marketplace releases.

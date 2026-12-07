@@ -2,8 +2,6 @@
 title: "Supported Languages"
 ---
 
-# Supported Languages
-
 The languages tokensave indexes and the Cargo feature tiers that select them.
 
 ## Language tiers

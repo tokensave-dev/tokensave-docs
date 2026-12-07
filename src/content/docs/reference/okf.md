@@ -2,8 +2,6 @@
 title: "Open Knowledge Format (OKF)"
 ---
 
-# Open Knowledge Format (OKF)
-
 The [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)
 (OKF) is a vendor-neutral format for knowledge: a directory of Markdown files
 with YAML frontmatter, called a *bundle*. tokensave can check a bundle against

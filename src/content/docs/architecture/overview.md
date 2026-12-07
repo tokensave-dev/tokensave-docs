@@ -3,8 +3,6 @@ title: How TokenSave works
 description: Architecture diagrams of TokenSave — components, layers, the MCP server, indexing pipeline, incremental sync, data model, tool-call flow, index freshness and branch indexes.
 ---
 
-# How TokenSave works
-
 This page explains TokenSave's behavior with diagrams: which processes run, how source code becomes a graph, how the graph stays fresh, and what happens when an agent calls a tool. Each diagram is followed by the details that matter when you use or troubleshoot TokenSave. The guides linked from each section cover configuration and edge cases.
 
 ## Components at a glance

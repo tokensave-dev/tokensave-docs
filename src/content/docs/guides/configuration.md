@@ -3,8 +3,6 @@ title: Configuration
 description: Configure project indexing and agent integrations without sharing secrets.
 ---
 
-# Configuration
-
 TokenSave works with defaults after installation. Keep project-specific indexing choices in `.tokensave/config.json`; machine-wide preferences belong in `~/.tokensave/config.toml`. Avoid committing generated database files.
 
 ## Project exclusions

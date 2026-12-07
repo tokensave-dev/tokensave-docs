@@ -2,8 +2,6 @@
 title: "Installation and Upgrades"
 ---
 
-# Installation and Upgrades
-
 How to install tokensave, choose a language tier, upgrade, and build from source.
 
 ## Installing
