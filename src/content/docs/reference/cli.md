@@ -2,8 +2,6 @@
 title: "CLI Reference"
 ---
 
-# CLI Reference
-
 A quick-start overview and a detailed reference for public TokenSave CLI commands.
 
 Use `tokensave --debug <command>` to emit structured diagnostics on stderr.

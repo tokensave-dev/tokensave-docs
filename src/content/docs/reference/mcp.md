@@ -2,8 +2,6 @@
 title: "MCP Tools"
 ---
 
-# MCP Tools
-
 The tools and resources the tokensave MCP server exposes to agents, grouped by category.
 
 The server exposes more than 80 tools (one fewer when the optional `ast-grep` binary is not on `PATH`). Since 7.14.0 only the 11 core tools plus `tokensave_more` are listed by default; the rest are listed on demand through `tokensave_more`, stay callable by name, and are all listed with `"tools": "full"`. The tables below group the most commonly used ones by category. Most are read-only, safe to call in parallel, and annotated with `readOnlyHint`. The edit primitives are scoped to single files and re-index in place; session baseline and memory-recording tools also mutate local `.tokensave` state and are annotated as non-read-only. From 8.0.0-rc.3 (`tokensave-mcp` 0.2.1), four core tools (`tokensave_context`, `tokensave_search`, `tokensave_callers` and `tokensave_status`) are marked `anthropic/alwaysLoad` so they bypass the client's tool-search round-trip, while `tokensave_callees` and `tokensave_impact` are loaded on demand (#1367; 7.x marks `callees` and `impact` instead of `callers`).

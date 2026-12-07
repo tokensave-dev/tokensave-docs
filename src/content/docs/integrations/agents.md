@@ -2,8 +2,6 @@
 title: "Agent Integrations"
 ---
 
-# Agent Integrations
-
 How `tokensave install` connects tokensave to your AI coding agents, and what it writes for each one.
 
 ## Configuring your agent

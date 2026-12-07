@@ -2,8 +2,6 @@
 title: "Indexing and Freshness"
 ---
 
-# Indexing and Freshness
-
 How tokensave builds the graph, finds the project you are in, keeps the index fresh, and decides what gets indexed.
 
 For diagrams of the indexing pipeline, incremental sync and freshness triggers, see [How TokenSave works](/architecture/overview/).

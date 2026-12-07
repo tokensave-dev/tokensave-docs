@@ -2,8 +2,6 @@
 title: "Multi-Branch Indexing"
 ---
 
-# Multi-Branch Indexing
-
 Optional per-branch graphs, cross-branch queries, automatic tracking, and branch quality comparisons.
 
 tokensave can optionally maintain a separate code graph per git branch. When enabled, switching branches never gives you stale results and never re-indexes files you already parsed on another branch. Multi-branch tracking is opt-in -- without it, tokensave uses a single database for all branches.

@@ -2,8 +2,6 @@
 title: "Troubleshooting"
 ---
 
-# Troubleshooting
-
 Fixes for common problems, and the `tokensave doctor` health check.
 
 ## `tokensave doctor`

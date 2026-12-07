@@ -3,8 +3,6 @@ title: FAQ
 description: Quick answers about TokenSave setup and data.
 ---
 
-# FAQ
-
 ## Where is the index stored?
 
 In the project-local `.tokensave/` directory. Do not commit this generated data; add `.tokensave/` to `.gitignore`.
