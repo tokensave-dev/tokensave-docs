@@ -96,8 +96,10 @@ export default defineConfig({
       logo: { src: "./src/assets/logo.png", alt: "" },
       // Match tokensave.dev: same palettes and the same sun/moon theme toggle (see "Theme toggle" in AGENTS.md).
       expressiveCode: { themes: ["github-dark-default", "github-light-default"] },
+      routeMiddleware: "./src/routeData.ts",
       components: {
         Header: "./src/components/Header.astro",
+        Sidebar: "./src/components/Sidebar.astro",
         MobileMenuFooter: "./src/components/MobileMenuFooter.astro",
         ThemeProvider: "./src/components/ThemeInit.astro",
         ThemeSelect: "./src/components/ThemeToggle.astro",
