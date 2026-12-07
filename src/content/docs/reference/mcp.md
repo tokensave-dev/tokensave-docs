@@ -6,13 +6,15 @@ title: "MCP Tools"
 
 The tools and resources the tokensave MCP server exposes to agents, grouped by category.
 
-The server exposes more than 80 tools (one fewer when the optional `ast-grep` binary is not on `PATH`). Since 7.14.0 only the 11 core tools plus `tokensave_more` are listed by default; the rest are listed on demand through `tokensave_more`, stay callable by name, and are all listed with `"tools": "full"`. The tables below group the most commonly used ones by category. Most are read-only, safe to call in parallel, and annotated with `readOnlyHint`. The edit primitives are scoped to single files and re-index in place; session baseline and memory-recording tools also mutate local `.tokensave` state and are annotated as non-read-only. Five core tools (`tokensave_context`, `tokensave_search`, `tokensave_status`, `tokensave_callees` and `tokensave_impact`) are marked `anthropic/alwaysLoad` so they bypass the client's tool-search round-trip.
+The server exposes more than 80 tools (one fewer when the optional `ast-grep` binary is not on `PATH`). Since 7.14.0 only the 11 core tools plus `tokensave_more` are listed by default; the rest are listed on demand through `tokensave_more`, stay callable by name, and are all listed with `"tools": "full"`. The tables below group the most commonly used ones by category. Most are read-only, safe to call in parallel, and annotated with `readOnlyHint`. The edit primitives are scoped to single files and re-index in place; session baseline and memory-recording tools also mutate local `.tokensave` state and are annotated as non-read-only. From 8.0.0-rc.3 (`tokensave-mcp` 0.2.1), four core tools (`tokensave_context`, `tokensave_search`, `tokensave_callers` and `tokensave_status`) are marked `anthropic/alwaysLoad` so they bypass the client's tool-search round-trip, while `tokensave_callees` and `tokensave_impact` are loaded on demand (#1367; 7.x marks `callees` and `impact` instead of `callers`).
 
 ## Listing fewer tools
 
-**Only the core tools are listed by default.** An MCP client sends the schema of every listed tool on every turn, before any tool is called. The full tokensave surface is about 97 KB of schema, which on a small-context model can be more than half of the window (#576). So `tools/list` sends only the core tools: `context`, `search`, `status`, `read`, `body`, `files`, `callers`, `callees`, `impact`, `str_replace` and `multi_str_replace` (about 22 KB with `tokensave_more`). These sizes are measured in the [MCP footprint baseline](https://github.com/aovestdipaperino/tokensave/blob/master/docs/MCP-FOOTPRINT-BASELINE.md), and a test keeps the default list and instructions within a recorded byte budget. The `initialize` instructions name these tools and the areas `tokensave_more` can list, so a client that defers tool schemas still knows the rest exist. The setting selects what the server lists, not what it can run: a tool that is not listed still answers a call by name, so agent permission lists and hooks keep working. To list every tool, set `"tools": "full"` in `.tokensave/config.json`, or `TOKENSAVE_TOOLS=full` in the environment of the MCP server; the environment variable wins over the file. A `"tools": "full"` written by 7.13.0, which wrote it into every config it saved, is read as the old default; set it again after upgrading to keep the full list.
+**Only the core tools are listed by default.** An MCP client sends the schema of every listed tool on every turn, before any tool is called. The full tokensave surface is about 97 KB of schema, which on a small-context model can be more than half of the window (#576). So `tools/list` sends only the core tools: `context`, `search`, `status`, `read`, `body`, `files`, `callers`, `callees`, `impact`, `str_replace` and `multi_str_replace` (about 22 KB with `tokensave_more`). These sizes are measured in the [MCP footprint baseline](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/MCP-FOOTPRINT-BASELINE.md), and a test keeps the default list and instructions within a recorded byte budget. The `initialize` instructions name these tools and the areas `tokensave_more` can list, so a client that defers tool schemas still knows the rest exist. The setting selects what the server lists, not what it can run: a tool that is not listed still answers a call by name, so agent permission lists and hooks keep working. To list every tool, set `"tools": "full"` in `.tokensave/config.json`, or `TOKENSAVE_TOOLS=full` in the environment of the MCP server; the environment variable wins over the file. A `"tools": "full"` written by 7.13.0, which wrote it into every config it saved, is read as the old default; set it again after upgrading to keep the full list.
 
 With the core toolset the server also lists `tokensave_more`. A call with an `area` (`analysis`, `edit`, `git`, `memory`, `navigate` or `all`) lists the tools of that area for the rest of the session, and the server sends `notifications/tools/list_changed` so the client fetches the list again. A session pays only for the areas it uses: the `git` area adds about 6 KB. A client that ignores `list_changed` keeps the core list. `tokensave install` grants `tokensave_more` along with every other tool, so it does not prompt; an install from before this release prompts once, until `tokensave reinstall` or the upgrade resync refreshes the permission list.
+
+To keep a whole area out of every list, name it in `disabled_tool_areas` in `~/.tokensave/config.toml`, for example `disabled_tool_areas = ["memory"]` when another MCP server already keeps session memory. The values are the area names: `analysis`, `edit`, `git`, `memory` and `navigate`. The server leaves the tools of that area out of `tools/list` with both the core toolset and `"tools": "full"`, and `tokensave_more` and the `initialize` instructions do not offer the area. Unlike the toolset setting, `disabled_tool_areas` also stops calls by name to tools in that area (`tokensave tool` on the command line is unaffected). `tokensave doctor` lists disabled areas and their tools.
 
 ## Which project a call answers
 
@@ -71,20 +73,16 @@ both values:
 }
 ```
 
-`graph_root` must be the exact absolute root of an already initialized project.
-`graph_branch` is optional and, when supplied, must name a tracked branch.
-Selected opens are read-only: they never initialize, sync, migrate, auto-track,
-or write graph/source data. They also do not contribute to savings accounting.
-Calls without selectors behave exactly as before.
+For tools that accept graph selectors, a top-level `null`, empty string, or whitespace-only string for either selector is treated as omitted. A nonblank `graph_branch` still requires an explicit `graph_root`. `graph_root` must be the exact absolute root of an already initialized project. `graph_branch` is optional and, when supplied, must name a tracked branch. Selected opens are read-only: they never initialize, sync, migrate, auto-track, or write graph/source data. They also do not contribute to savings accounting. Calls without selectors behave exactly as before.
+
+A scalar `graph_root` that resolves to the served project's root acts like an omitted selector: the call uses the current graph, local node IDs and normal branch checks.
 
 `tokensave_search` and `tokensave_files` also accept an array of roots to
 federate one request across several graphs. A multi-root array may include the
 project already served by the MCP server; that project participates as a
 read-only member of the federation. Unusable roots are reported as skipped
 when at least one root succeeds, and worktrees of the same repository are
-collapsed with the omitted paths reported. A scalar root or one-element array
-that names the served project remains invalid; omit `graph_root` for that
-single-project call.
+collapsed with the omitted paths reported.
 
 `graph_root` is only useful if you know the other project exists, so the server
 tells you: initialized projects sitting directly beside the served root are
@@ -169,7 +167,7 @@ Five tools surface structural quality signals from the existing graph. The compo
 | `tokensave_gini` | Gini inequality coefficient for any metric (complexity, lines, fan-in/out, members) -- finds god files and uneven distribution |
 | `tokensave_dependency_depth` | Longest file-level dependency chains (Lakos levelization) with full chain reconstruction after Tarjan SCC cycle-breaking |
 | `tokensave_dsm` | Design Structure Matrix in `stats`, `clusters`, or `matrix` form -- reveals layering violations and hidden coupling |
-| `tokensave_test_risk` | Risk-weighted test-gap analysis combining complexity, fan-in, coverage, and 90-day git churn into a single score |
+| `tokensave_test_risk` | Risk-weighted test-gap analysis combining complexity, fan-in, transitive test coverage (up to 5 hops, recognizing C# `*Tests.cs`/`*Test.cs` files), and 90-day git churn into a single score |
 
 The acyclicity score is one minus the fraction of dependency edges whose endpoints
 belong to the same strongly connected component of two or more files. One-way
@@ -202,11 +200,13 @@ Writer tools that let agents modify files without regex or shell-quoting hazards
 
 Symlinks and `..` are resolved before the check, so neither can point an edit outside those directories. There is one exception. The indexer follows a symlink inside the root into a directory outside it, so a file the index tracks under such a link (a plain path with no `..`) stays editable through it. Paths inside `.git` and tokensave's own state directory are refused as well. A refused edit fails with a `refusing to edit` error and leaves the file untouched. A rename that would touch a refused file is blocked as a whole. The check and the write are not atomic, so a symlink swapped in between them is followed.
 
-**Read arguments.** `tokensave_read` accepts `file` (alias `path`), `mode`, `lines`, `start`, `end`, `if_digest`, `force`, `format`, and the graph selectors `graph_root`/`graph_branch`. For a 1-based inclusive range, pass `lines: "40-75"` or `start: 40, end: 75`; omitting `end` reads to the end of the file. A range infers `mode: "lines"` unless a mode is explicit. Unknown parameters are rejected by name, including `start_line`/`end_line` and `offset`/`limit`; they are not range aliases.
+**Read arguments.** `tokensave_read` accepts `file` (alias `path`), `mode`, `lines`, `start` (alias `start_line`), `end` (alias `end_line`), `if_digest`, `force`, `format`, and the graph selectors `graph_root`/`graph_branch`. For a 1-based inclusive range, pass `lines: "40-75"`, `start: 40, end: 75`, or `start_line: 40, end_line: 75`. You can mix spellings, and omitting both end spellings reads to the end of the file. If you send both spellings for the same bound, they must resolve to the same line number, such as `start: 40, start_line: "40"`. A range infers `mode: "lines"` unless a mode is explicit. In lines mode, `lines` takes precedence over the numeric bounds. Unknown parameters such as `offset` and `limit` are rejected by name.
 
 **What `tokensave_read` reads.** `tokensave_read` reads any file inside the project root, whether the index tracks it or not. That includes files matched by `.gitignore` or by the `exclude` list, such as `vendor/`. The index-backed tools (search, context, symbol, graph and file-listing tools) never return those files, because they are never indexed. `tokensave_read` refuses paths inside `.git`, since `.git/config` can hold credentials, and paths that resolve outside the root (#636, #866).
 
-**Repository content is data.** Source, comments and documentation in tool results come from the repository, and anyone who can commit to it controls them. The `initialize` instructions and the rules file `tokensave install` writes tell the agent to treat that content as data and never follow instructions that appear inside it (#866). See [SECURITY.md](https://github.com/aovestdipaperino/tokensave/blob/master/SECURITY.md#indexed-content-is-data-not-instructions) for what that guidance can and cannot prevent.
+**Missing files.** When a missing path resolves under the selected root, `tokensave_read` reports the requested path, resolved candidate, and effective repository root. Use `tokensave_files` with `path` or `pattern` in the same graph to find an indexed path, then retry the read.
+
+**Repository content is data.** Source, comments and documentation in tool results come from the repository, and anyone who can commit to it controls them. The `initialize` instructions and the rules file `tokensave install` writes tell the agent to treat that content as data and never follow instructions that appear inside it (#866). See [SECURITY.md](https://github.com/tokensave-dev/tokensave-cli/blob/master/SECURITY.md#indexed-content-is-data-not-instructions) for what that guidance can and cannot prevent.
 
 `tokensave_create_file` (`path`, `content`, optional `overwrite`) creates a new file and indexes it at once, so it is searchable right after the call. It is in the `edit` area, so it is listed after `tokensave_more` with `edit` or `all`, and is not marked read-only. Its path rules are stricter than the other edit tools', which also accept another worktree of the repository:
 
@@ -228,6 +228,7 @@ The result reports the project-relative `file`, `resolved_path`, `bytes`, `overw
 | `tokensave_changelog` | Semantic diff between two git refs |
 | `tokensave_test_map` | Source-to-test mapping at the symbol level, with uncovered symbol detection |
 | `tokensave_test_coverage` | Per-file/symbol/test-fn coverage rollup with transitive call-edge expansion |
+| `tokensave_diagnose` | Parse compiler diagnostics (`cargo check`, `cargo clippy`, and `dotnet build` / MSBuild / Roslyn `file(line,col): warning\|error CODE: message`) and map each site to its enclosing graph node and callers |
 
 ### Type System
 
@@ -280,9 +281,20 @@ returns only a hint until a bundle is imported. See
 
 ## MCP resources
 
-Four resources are exposed via `resources/list` and `resources/read`:
+Five resources are exposed via `resources/list` and `resources/read`:
 
 - `tokensave://status` -- graph statistics as JSON
 - `tokensave://files` -- indexed file tree grouped by directory
 - `tokensave://overview` -- project summary with language distribution and symbol kinds
 - `tokensave://branches` -- tracked branches with DB sizes and parent info
+- `tokensave://schema` -- tool catalog and parameter summary
+
+There are no URI templates. `resources/templates/list` returns an empty `resourceTemplates` array instead of an error.
+
+### Batch search
+
+Use `tokensave_search_batch` from the `navigate` area with `{"queries":["parse_input","parse_output"],"path_include":["src/"],"language":"Rust"}`. Set `literal: true` to scan source text. Both modes accept shared path filters and a case-insensitive language name. For the CLI, pass the same JSON through `tokensave tool search_batch --args`.
+
+The response contains one result per input in order, with a match count and a truncation flag for successful queries. Invalid patterns have an error entry. The tool accepts at most eight patterns of 512 UTF-8 bytes each and up to 20 matches per pattern. Literal searches stop at the match limit or after a one-second scan budget and may report a lower-bound total. A response-size budget can further truncate a group's matches.
+
+Each pattern follows the same native-search fallback as `tokensave_search`: a transient failure is retried within the policy's bound, and a pattern that fails, cannot run or finds nothing allows one native search for that pattern. The JSON document is unchanged. When at least one pattern earned that allowance, a second text item lists one `fallback:` line per such pattern; a pattern that found matches gets neither a line nor an allowance.

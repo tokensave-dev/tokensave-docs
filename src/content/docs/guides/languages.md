@@ -8,11 +8,15 @@ The languages tokensave indexes and the Cargo feature tiers that select them.
 
 ## Language tiers
 
-tokensave supports more than 50 programming languages organized into three tiers controlled by Cargo feature flags. Each tier includes all languages from the tier below it. Markdown headers are extracted as `Module` nodes with hierarchical `Contains` edges so document structure participates in graph queries alongside source code.
+tokensave supports more than 50 programming languages organized into three tiers controlled by Cargo feature flags (`lite`, `medium`, `full`). Each tier includes all languages from the tier below it.
+
+Tiers are **compilation feature groups**, not semantic quality levels: they exist to keep binary size and compile times smaller when you do not need every grammar. Improving an extractor does **not** require moving a language between tiers, and a language in `Full` can be upgraded in place without changing tier membership.
+
+Markdown headers are extracted as `Module` nodes with hierarchical `Contains` edges so document structure participates in graph queries alongside source code.
 
 ### Lite -- `--no-default-features`
 
-Always compiled. The smallest binary for the most popular languages, plus Svelte and Astro (script-block extraction via the TypeScript extractor, no extra grammar dependency).
+Always compiled. The smallest binary for the most popular languages, including script extraction for Svelte, Astro, and Vue.
 
 | Language | Extensions |
 |----------|-----------|
@@ -30,6 +34,9 @@ Always compiled. The smallest binary for the most popular languages, plus Svelte
 | Swift | `.swift` |
 | Svelte | `.svelte` |
 | Astro | `.astro` |
+| Vue | `.vue` |
+
+Vue single-file components get a class node named after the file stem. Inline `<script>` and `<script setup>` blocks use JavaScript by default and support `lang="ts"`, `lang="jsx"`, and `lang="tsx"`. Script symbols, imports, and calls retain their original file positions. Template expressions, styles, and external scripts referenced by `src` are outside Vue script extraction.
 
 ### Medium (Lite + 9 more) -- `--features medium`
 
@@ -68,14 +75,17 @@ Custom Slim shortcuts and embedded-language compilation are not supported. Local
 | Dockerfile | `Dockerfile`, `.dockerfile` | `lang-dockerfile` |
 | GLSL | `.glsl`, `.vert`, `.frag`, `.comp` | `lang-glsl` |
 | Godot Shader | `.gdshader`, `.gdshaderinc` | `lang-glsl` |
+| GDScript | `.gd` | `lang-gdscript` |
 | Minecraft Function | `.mcfunction` | `lang-mcfunction` |
 | WGSL | `.wgsl` | `lang-wgsl` |
 | HLSL | `.hlsl`, `.fx` | `lang-hlsl` |
 | Verilog / SystemVerilog | `.v`, `.vh`, `.sv`, `.svh` | `lang-systemverilog` |
 | VHDL | `.vhd`, `.vhdl` | `lang-vhdl` |
+| SAP ABAP | `.abap` | `lang-abap` |
 | Metal | `.metal` | `lang-metal` |
 | CUDA / HIP | `.cu`, `.cuh` | `lang-cuda` |
 | Markdown | `.md`, `.markdown` | `lang-markdown` |
+| Obsidian Canvas | `.canvas` | `lang-canvas` |
 | R | `.r`, `.R` | `lang-r` |
 | SQL | `.sql` | `lang-sql` |
 | Julia | `.jl` | `lang-julia` |
@@ -90,6 +100,7 @@ Custom Slim shortcuts and embedded-language compilation are not supported. Local
 | Terraform | `.tf`, `.tfvars` | `lang-terraform` |
 | TOML | `.toml` | `lang-toml` |
 | Lean | `.lean` | `lang-lean` |
+| XAML | `.xaml`, `.axaml` | `lang-xaml` |
 | HTML | `.html`, `.htm` | `lang-html` |
 | CSS | `.css` | `lang-css` |
 
@@ -99,6 +110,11 @@ Individual languages can also be cherry-picked without a full tier:
 cargo install tokensave --no-default-features --features lang-nix,lang-bash
 ```
 
-All extractors share the same depth: functions, classes, methods, fields, imports, call graphs, inheritance chains, docstrings, complexity metrics, decorator/annotation extraction, and cross-file dependency tracking.
+## Extraction depth and scope
 
-HTML and CSS are the exception, because neither language has callable symbols. HTML records elements carrying an `id`, custom elements, and the stylesheets and scripts a page pulls in; CSS records class and id selectors, custom properties, `@keyframes` names, and `@import`s. Neither resolves a `class="..."` attribute to a stylesheet rule: class names are ordinary words, and matching them by bare name across a whole project invents edges rather than finding them.
+Extractors in [`tokensave-core`](/architecture/core/) target the same shared graph schema (`Node`, `Edge`, `UnresolvedRef`, and complexity metrics), while extraction depth varies by language. Mature extractors cover member visibility, inheritance and interfaces, decorators and annotations, docstrings, nested scopes, receiver types, and detailed complexity metrics; newer or lighter extractors start with structural declarations, imports, calls, and baseline complexity counts and grow incrementally over time. For contributor notes on adding or deepening an extractor, see [`docs/guide/LANGUAGES.md`](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/guide/LANGUAGES.md#adding-or-upgrading-a-language-extractor).
+
+Non-callable markup and configuration languages use language-appropriate graph models rather than forcing function/call-graph semantics:
+
+- **HTML and CSS** have no callable symbols. HTML records elements carrying an `id`, custom elements, and the stylesheets and scripts a page pulls in; CSS records class and id selectors, custom properties, `@keyframes` names, and `@import`s. Neither resolves a `class="..."` attribute to a stylesheet rule: class names are ordinary words, and matching them by bare name across a whole project invents edges rather than finding them.
+- **Markdown, TOML, Dockerfile, XAML, and Obsidian Canvas** model document sections, keys/stages, UI elements, or canvas nodes and links rather than executable call graphs.

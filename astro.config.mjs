@@ -105,7 +105,7 @@ export default defineConfig({
                 ...sectionLinks("./src/content/docs/architecture/overview.md", "/architecture/overview/"),
               ],
             },
-            { label: "Core engine", link: "/architecture/core/" },
+            { label: "Core engine & crates", link: "/architecture/core/" },
           ],
         },
         {
