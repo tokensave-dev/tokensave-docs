@@ -1,13 +1,27 @@
 ---
 // Shared by tokensave.dev and docs.tokensave.dev: keep this file identical in both repositories.
 // Applies the theme before first paint: the saved choice if there is one, otherwise the system theme.
+// The choice is a cookie on the parent domain (tokensave.dev), so both sites read and write the same value.
+// Keep the cookie format in sync with ThemeToggle.astro.
 ---
 
 <script is:inline>
 	(() => {
-		let theme;
+		const key = 'tokensave-theme';
+		const match = document.cookie.match(/(?:^|;\s*)tokensave-theme=(light|dark)(?:;|$)/);
+		let theme = match && match[1];
 		try {
-			theme = localStorage.getItem('tokensave-theme');
+			// Move a choice saved by the earlier, per-site localStorage toggle into the shared cookie.
+			const legacy = localStorage.getItem(key);
+			if (legacy !== null) {
+				localStorage.removeItem(key);
+				if (!theme && (legacy === 'light' || legacy === 'dark')) {
+					theme = legacy;
+					const domain = /(^|\.)tokensave\.dev$/.test(location.hostname) ? '; domain=tokensave.dev' : '';
+					const secure = location.protocol === 'https:' ? '; secure' : '';
+					document.cookie = `${key}=${theme}; path=/; max-age=31536000; samesite=lax${domain}${secure}`;
+				}
+			}
 		} catch {}
 		if (theme !== 'light' && theme !== 'dark') {
 			theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
