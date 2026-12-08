@@ -102,6 +102,26 @@ Custom Slim shortcuts and embedded-language compilation are not supported. Local
 | HTML | `.html`, `.htm` | `lang-html` |
 | CSS | `.css` | `lang-css` |
 
+#### SAP ABAP
+
+ABAP support starts with the TokenSave 8.0 release candidates (`8.0.0-rc.3` and later, through [`tokensave-core`](/architecture/core/) 0.1.5); no stable release includes it yet. tokensave indexes `.abap` files, the extension [abapGit](https://abapgit.org/) uses for every source object, in the default `full` build (`lang-abap`).
+
+What is indexed:
+
+- `REPORT` programs;
+- classes, with their superclass and attributes, and their method implementations;
+- interfaces;
+- function modules and `FORM` subroutines;
+- `INCLUDE` statements;
+- call edges for `CALL FUNCTION 'NAME'`, static and instance method calls, and `PERFORM`.
+
+ABAP names are case-insensitive, so `zcl_order` and `ZCL_ORDER` are the same symbol.
+
+Limitations of this first version:
+
+- It covers plain ABAP only. RAP (the ABAP RESTful Application Programming model) and CDS views are not covered.
+- The grammar is partial: `INTERFACES` statements, `CALL METHOD`, string templates and chained `DATA:` declarations are skipped.
+
 Individual languages can also be cherry-picked without a full tier:
 
 ```bash
