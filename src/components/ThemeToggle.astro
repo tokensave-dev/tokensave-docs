@@ -4,8 +4,11 @@
 // Behaviour (see "Theme toggle" in AGENTS.md):
 // - By default the page follows the system theme (prefers-color-scheme), live.
 // - The button shows a sun in the dark theme (switch to light) and a moon in the light theme (switch to dark).
-// - Clicking switches theme and saves the choice in localStorage ("tokensave-theme").
+// - Clicking switches theme and saves the choice in the "tokensave-theme" cookie on the parent domain
+//   (tokensave.dev), so tokensave.dev and docs.tokensave.dev share it in both directions.
 //   Switching back to the system theme clears the saved choice, so the page follows the system again.
+// - A page restored from the back/forward cache, or shown again after another tab or site changed
+//   the choice, re-reads the cookie.
 //
 // Colours come from --theme-toggle-color and --theme-toggle-hover, set by each site's global styles.
 // The initial theme is applied before first paint by ThemeInit.astro.
@@ -27,20 +30,19 @@
 	const storageKey = 'tokensave-theme';
 	const systemQuery = matchMedia('(prefers-color-scheme: light)');
 
+	// Share the cookie between tokensave.dev and its subdomains; elsewhere (localhost, previews) keep it per host.
+	const cookieDomain = /(^|\.)tokensave\.dev$/.test(location.hostname) ? '; domain=tokensave.dev' : '';
+	const cookieSecure = location.protocol === 'https:' ? '; secure' : '';
+
 	const systemTheme = (): Theme => (systemQuery.matches ? 'light' : 'dark');
 	const savedTheme = (): Theme | null => {
-		try {
-			const value = localStorage.getItem(storageKey);
-			return value === 'light' || value === 'dark' ? value : null;
-		} catch {
-			return null;
-		}
+		const match = document.cookie.match(/(?:^|;\s*)tokensave-theme=(light|dark)(?:;|$)/);
+		return match ? (match[1] as Theme) : null;
 	};
 	const saveTheme = (theme: Theme) => {
-		try {
-			if (theme === systemTheme()) localStorage.removeItem(storageKey);
-			else localStorage.setItem(storageKey, theme);
-		} catch {}
+		// The system theme needs no saved choice: expire the cookie so the page follows the system again.
+		const cookie = theme === systemTheme() ? `${storageKey}=; max-age=0` : `${storageKey}=${theme}; max-age=31536000`;
+		document.cookie = `${cookie}; path=/; samesite=lax${cookieDomain}${cookieSecure}`;
 	};
 
 	function applyTheme(theme: Theme) {
@@ -51,6 +53,12 @@
 
 	// Follow the system theme while there is no saved choice.
 	systemQuery.addEventListener('change', () => applyTheme(savedTheme() ?? systemTheme()));
+	// Pick up a choice made on the other site or in another tab: after back/forward navigation
+	// (the page may come from the back/forward cache) and when the tab becomes visible again.
+	addEventListener('pageshow', () => applyTheme(savedTheme() ?? systemTheme()));
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'visible') applyTheme(savedTheme() ?? systemTheme());
+	});
 
 	class ThemeToggle extends HTMLElement {
 		constructor() {
