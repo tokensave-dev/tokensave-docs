@@ -59,7 +59,7 @@ Look for `grep_check`, `grep_classification`, `grep_index_probe`, and
 target eligibility, pattern shape, index lookup result, and final redirect
 decision. The index probe also reports when the index cannot be queried: a missing or empty database keeps the hook's fail-closed deny, while a database that exists but cannot be read counts as a provider error and takes the native-search fallback.
 
-`native_fallback` and `search_fallback` events show the native-search fallback (#1258): a `tokensave_search`, or a pattern of `tokensave_search_batch` (#1336), that fails, cannot run or finds nothing lets one native search for the same query through, while repeated provider errors start a temporary cooldown.
+In 8.0 release candidates, `native_fallback` and `search_fallback` events show the native-search fallback (#1258): a `tokensave_search`, or a pattern of `tokensave_search_batch` (#1336), that fails, cannot run or finds nothing lets one native search for the same query through, while repeated provider errors start a temporary cooldown.
 
 Each diagnostic event is a JSON line with a Unix timestamp in milliseconds,
 severity, subsystem, operation, process ID, and request ID. Match an MCP request's
@@ -130,7 +130,7 @@ tokensave found a `-wal` file beside the database whose page size differs from t
 - If you don't trust where the `.tokensave/` directory came from, delete it and run `tokensave init`
 - Otherwise delete the `-wal` and `-shm` files named in the message and run `tokensave sync --force`
 
-See [Database channel compatibility](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/DATABASE-COMPATIBILITY.md#wal-sidecar-page-size-check) for details.
+See [Database channel compatibility](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/DATABASE-COMPATIBILITY.md#wal-sidecar-page-size-check) for details.
 
 ## "Access denied (os error 5)" on Windows
 

@@ -6,7 +6,9 @@ How to install tokensave, choose a language tier, upgrade, and build from source
 
 ## Installing
 
-Choose one installation method:
+The current stable release is [7.19.1](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.19.1). Cargo, Homebrew, Scoop and the latest GitHub release provide the stable line. To try 8.0, see [Trying the beta](#trying-the-beta).
+
+Choose one installation method.
 
 | Platform | Command |
 |---|---|
@@ -16,15 +18,13 @@ Choose one installation method:
 
 You can also download a [prebuilt binary](https://github.com/tokensave-dev/tokensave-cli/releases/latest) and add it to your `PATH`.
 
-### Installing from upstream master
+### Installing from upstream main
 
-To install the latest unreleased code directly from the upstream `master` branch instead of the published crates.io release:
+Build unreleased code from the upstream `main` branch with Cargo and the Rust toolchain.
 
 ```bash
-cargo install --git https://github.com/tokensave-dev/tokensave-cli.git --branch master --locked --force
+cargo install --git https://github.com/tokensave-dev/tokensave-cli.git --branch main --locked --force
 ```
-
-This builds the current `master` branch from source. It may include changes not yet published in a stable release and requires the Rust toolchain.
 
 ### Language tiers and release archives
 
@@ -35,14 +35,13 @@ cargo install tokensave --no-default-features --features medium
 cargo install tokensave --no-default-features    # lite (smallest binary)
 ```
 
-Prebuilt release archives:
+The 7.19.1 GitHub release provides these standalone archives. On Windows, use Scoop or Cargo.
 
 | Platform | Archive |
 |---|---|
 | macOS (Apple Silicon) | `tokensave-vX.Y.Z-aarch64-macos.tar.gz` |
 | Linux (x86_64) | `tokensave-vX.Y.Z-x86_64-linux.tar.gz` |
 | Linux (ARM64) | `tokensave-vX.Y.Z-aarch64-linux.tar.gz` |
-| Windows (x86_64) | `tokensave-vX.Y.Z-x86_64-windows.zip` |
 
 See [Supported Languages](/guides/languages/) for the languages in each tier and for
 installing individual languages.
@@ -53,21 +52,15 @@ After installing, connect your agent with `tokensave install` (see
 
 ## Trying the beta
 
-The [beta branch](https://github.com/tokensave-dev/tokensave-cli/tree/beta) has new,
-improved queries, including optimized search ranking, graph analysis, and
-indexing cleanup. See the [beta changelog](https://github.com/tokensave-dev/tokensave-cli/blob/beta/CHANGELOG.md)
-for details.
-
-Install it from source:
+The current prerelease is [8.0.0-rc.5](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v8.0.0-rc.5). It is available on GitHub and crates.io. Homebrew and Scoop ship the stable release.
 
 ```bash
-cargo install --git https://github.com/tokensave-dev/tokensave-cli.git --branch beta --locked --force
+cargo install tokensave --version 8.0.0-rc.5
 ```
 
-For builds with isolated beta storage, follow the
-[database compatibility guide](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/DATABASE-COMPATIBILITY.md) when initializing beta
-or returning to stable. Existing shared databases are preserved; beta uses a fresh
-index under `.tokensave/beta/`.
+With a compatible existing installation, you can also opt into [release candidates](#release-candidates) through `tokensave upgrade`. For a manual GitHub install, choose a `tokensave-beta-v<version>-<platform>` archive listed in the release's `SHA256SUMS`.
+
+Prerelease builds keep separate project indexes under `.tokensave/beta/` and global database state under `~/.tokensave/beta/` by default. Initialize each project in the prerelease to build its index. The stable index is available again when you return to stable. Existing 8.0 release candidate indexes can be reused by rc.5. Run `tokensave install` to refresh installed agent integrations, and `tokensave sync --force` in an existing Rust project to populate the links from types to their `impl` blocks.
 
 ## Upgrading
 
@@ -93,7 +86,7 @@ Apart from the [release candidate](#release-candidates) rules, where a prereleas
 
 ### Release candidates
 
-Stable releases are the default. `tokensave upgrade` never installs a release candidate (such as `8.0.0-rc.3`) without your consent:
+Stable releases are the default. For supported installations, `tokensave upgrade` selects a prerelease only with your consent.
 
 - **Interactive runs** (a terminal on both stdin and stderr): when a release candidate is newer than both the running version and the latest stable release, `upgrade` shows the current version, the latest stable release and the candidate, and asks `Install the release candidate? [y/N]`. Only `y` or `yes` accepts. Pressing Enter or declining continues with the stable upgrade if one is available, and otherwise leaves the installation unchanged.
 - **Non-interactive runs** (scripts, CI, agents): `upgrade` selects stable releases only and never waits for an answer. It prints a note when a newer release candidate exists.
@@ -104,7 +97,7 @@ Stable releases are the default. `tokensave upgrade` never installs a release ca
 upgrade_prerelease = true
 ```
 
-Versions are ordered by semantic-versioning precedence, so `8.0.0-rc.2 < 8.0.0-rc.10 < 8.0.0`. An installed release candidate moves to the matching stable release once it is published, without the opt-in or a prompt. A newer candidate still needs consent. `upgrade` never installs an older version: an `8.0.0-rc.3` installation is not moved back to `7.19.1`.
+Versions are ordered by semantic-versioning precedence, so `8.0.0-rc.2 < 8.0.0-rc.10 < 8.0.0`. An installed release candidate moves to the matching stable release once it is published, without the opt-in or a prompt. A newer candidate still needs consent. `upgrade` never installs an older version: an `8.0.0-rc.5` installation is not moved back to `7.19.1`.
 
 ## Versioning and upgrades
 
@@ -131,7 +124,7 @@ Run `tokensave install` to see the underlying error. The version markers advance
 
 **Brew / cargo fallback.** External upgrades that replace the binary outside of `tokensave upgrade` — `brew upgrade tokensave` or `cargo install tokensave` — are detected the same way: if the running version is newer than the last version that performed an install, the reinstall runs on the next launch just as it would after a self-upgrade.
 
-See [TOKENSAVE-VERSIONING.md](https://github.com/tokensave-dev/tokensave-cli/blob/master/TOKENSAVE-VERSIONING.md) for why tokensave diverges from SemVer (encoding maintenance in the version is what makes zero-touch upgrades possible), the marker mechanics, the independent database schema version, and the maintainer rules for cutting releases.
+See [TOKENSAVE-VERSIONING.md](https://github.com/tokensave-dev/tokensave-cli/blob/main/TOKENSAVE-VERSIONING.md) for why tokensave diverges from SemVer (encoding maintenance in the version is what makes zero-touch upgrades possible), the marker mechanics, the independent database schema version, and the maintainer rules for cutting releases.
 
 ### Upgrading from 5.x
 
@@ -205,10 +198,10 @@ Development commands use debug builds; installation uses optimized release outpu
 only (`cargo install --path . --locked`). `target/debug` is never an installation input.
 
 For local development on Linux and macOS, the optional
-[`scripts/dev-build` runner](https://github.com/tokensave-dev/tokensave-cli/blob/master/CONTRIBUTING.md#optional-blaze-for-local-builds-and-tests)
+[`scripts/dev-build` runner](https://github.com/tokensave-dev/tokensave-cli/blob/main/CONTRIBUTING.md#optional-blaze-for-local-builds-and-tests)
 prefers Blaze when it is installed and usable, with Cargo fallback.
 `scripts/dev-build --cargo test --workspace --locked` explicitly selects Cargo;
 `TOKENSAVE_BUILD_RUNNER=cargo` selects it for a shell session. Windows keeps
 Cargo. CI, releases, installation and final PR validation use the Cargo commands
-above. See the [Blaze evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/BLAZE-EVALUATION.md) for setup, command
+above. See the [Blaze evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/BLAZE-EVALUATION.md) for setup, command
 selection, compatibility coverage and measurements.

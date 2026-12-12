@@ -130,7 +130,7 @@ cargo install tokensave --no-default-features --features lang-nix,lang-bash
 
 ## Extraction depth and scope
 
-Extractors in [`tokensave-core`](/architecture/core/) target the same shared graph schema (`Node`, `Edge`, `UnresolvedRef`, and complexity metrics), while extraction depth varies by language. Mature extractors cover member visibility, inheritance and interfaces, decorators and annotations, docstrings, nested scopes, receiver types, and detailed complexity metrics; newer or lighter extractors start with structural declarations, imports, calls, and baseline complexity counts and grow incrementally over time. For contributor notes on adding or deepening an extractor, see [`docs/guide/LANGUAGES.md`](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/guide/LANGUAGES.md#adding-or-upgrading-a-language-extractor).
+Extractors in [`tokensave-core`](/architecture/core/) target the same shared graph schema (`Node`, `Edge`, `UnresolvedRef`, and complexity metrics), while extraction depth varies by language. Mature extractors cover member visibility, inheritance and interfaces, decorators and annotations, docstrings, nested scopes, receiver types, and detailed complexity metrics; newer or lighter extractors start with structural declarations, imports, calls, and baseline complexity counts and grow incrementally over time. For contributor notes on adding or deepening an extractor, see [`docs/guide/LANGUAGES.md`](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/guide/LANGUAGES.md#adding-or-upgrading-a-language-extractor).
 
 Non-callable markup and configuration languages use language-appropriate graph models rather than forcing function/call-graph semantics:
 

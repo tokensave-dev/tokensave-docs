@@ -99,7 +99,7 @@ cat .tokensave/hook-debug.log
 
 Each decision — a skipped file checkout, tracking skipped because `auto_track` is disabled, a branch tracked, or a failure — is printed to stderr and appended, with a UNIX timestamp, to `hook-debug.log` in the project's `.tokensave` directory. The log is written only for an initialized project (the hook never creates `.tokensave` in other repositories) and starts afresh once it reaches 256 KiB. `tokensave branch add --if-enabled`, the command older hook scripts call, honours the same variable. For an untracked branch you are already on, `tokensave status` or the `tokensave_status` MCP tool explains the cause without debug logging.
 
-See the [Multi-Branch Indexing Guide](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/BRANCHING-USER-GUIDE.md) for the storage layout and
+See the [Multi-Branch Indexing Guide](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/BRANCHING-USER-GUIDE.md) for the storage layout and
 workflows in depth.
 
 ## Branch quality regressions
