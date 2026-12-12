@@ -48,13 +48,19 @@ Setup registers the MCP server and the agent's integration. It also offers globa
 
 ## What each agent gets
 
-The Pi extension and Pi session-accounting details below describe stable builds; beta currently retains its earlier Pi integration.
-
 Each agent gets its MCP server registered in the native config format. Claude Code additionally gets a PreToolUse hook (blocks wasteful Explore agents), a UserPromptSubmit hook, a Stop hook, prompt rules in CLAUDE.md, and auto-allowed tool permissions. Pi gets `"exposure": "direct"` on its MCP entry -- Pi otherwise defaults a server to `codemode`, which declares none of its tools to the model -- prompt rules in `AGENTS.md`, and a managed TypeScript extension that supplies the same guardrail, savings reset, and session receipt, because Pi has no shell hooks. Kiro gets global MCP config, `tokensave.md` steering loaded as a resource, and a tokensave-managed default agent with per-tool read-only approvals, delegation guardrail hooks, and post-write sync; user-managed Kiro agents are preserved.
+
+On **8.0.0-rc.5**, Pi’s managed extension also adds TokenSave guidance to Pi’s own `read`, `grep`, `find` and `bash` tool guidelines. It uses the names of the TokenSave tools available in the session. Run `tokensave install --agent pi` again to refresh the extension.
 
 Global OMP installs target the profile reported by bare `omp config path`, writing `<resolved-agent-dir>/mcp.json` and `<resolved-agent-dir>/rules/tokensave.md`. Export `OMP_PROFILE` or OMP's compatible `PI_PROFILE` when installing into a named profile; OMP's resolver also honors `PI_CONFIG_DIR` and `PI_CODING_AGENT_DIR`. Tokensave trusts that native resolver rather than duplicating OMP's profile logic. Tokensave installs MCP and advisory rules for OMP; it does not install OMP hook enforcement.
 
 All changes are idempotent -- safe to run again after upgrading. After agent setup, you'll be offered global git post-commit and post-checkout hooks. `tokensave uninstall` removes those hooks along with the agent integrations; pass `--keep-git-hooks` to leave them, or manage them on their own with `tokensave githooks`. `uninstall` keeps every index and setting; to delete those as well, see [Uninstalling](/getting-started/installation/#uninstalling).
+
+## Kilo CLI
+
+Run `tokensave install --agent kilo` to register the MCP server. From **8.0.0-rc.4**, install adds `~/.config/kilo/tokensave.md` to Kilo’s instructions and sets exact read-only tool permissions in `~/.config/kilo/kilo.jsonc`. Kilo exposes tools under names such as `tokensave_tokensave_search`.
+
+From **8.0.0-rc.5**, install also writes a managed plugin at `~/.config/kilo/plugin/tokensave.ts`. It redirects eligible native `grep`, `glob` and `bash` code searches to TokenSave. Set `TOKENSAVE_DISABLE_GREP_HOOK=1` in Kilo’s environment to disable those redirects. Run `tokensave doctor --agent kilo` to check the registration, instructions, permissions and plugin.
 
 ## Tool approvals
 
@@ -105,9 +111,9 @@ tokensave install --local --agent omp
 
 This writes project-scoped config you can commit and share with your team. For Claude that's `./.mcp.json`, `./.claude/settings.json`, and `./CLAUDE.md`; OMP uses `./.omp/mcp.json` and `./.omp/rules/tokensave.md` without invoking the OMP CLI. Supported agents: **antigravity, claude, codex, copilot, cursor, droid, gemini, zed, opencode, roo-code, kiro, auggie, omp, plank, pi** (each writes its own project file, e.g. `.agents/mcp_config.json` for Antigravity, `.cursor/mcp.json`, `.factory/mcp.json`, `.gemini/settings.json`, `.zed/settings.json`, `opencode.json`, `.roo/mcp.json`, `.kiro/settings/mcp.json`, `.augment/settings.json`, `.omp/mcp.json`, `.mcp.json` for plank, `.pi/mcp.json` and `./AGENTS.md` for pi). Other agents have no project-scoped config and report an error with `--local`.
 
-Global Antigravity installs write `~/.gemini/config/mcp_config.json`, managed `always_on` steering rules at `~/.gemini/config/rules/tokensave.md`, a `PreToolUse` hook matching `run_command|grep_search|find_by_name` in `~/.gemini/config/hooks.json` (shared by the Antigravity CLI (`agy`), Antigravity App, and Antigravity IDE), and exact read-only `mcp(tokensave/<tool>)` allow rules in `~/.gemini/antigravity-cli/settings.json` for `agy` CLI, while cleaning up obsolete TokenSave-owned entries from `~/.gemini/antigravity/mcp_config.json` and `~/.gemini/antigravity-cli/plugins/tokensave.json`. Antigravity App and IDE manage MCP tool permissions in **Settings > Global Permissions** (matching `mcp(tokensave/<tool>)` or `mcp(tokensave/*)`), and Antigravity evaluates conflicts in `Deny > Ask > Allow` order. Project-local Antigravity installs write `.agents/mcp_config.json`, `.agents/rules/tokensave.md`, and `.agents/hooks.json` without modifying global CLI permissions. Reinstall upgrades legacy `run_command`-only hooks while preserving user handlers on their original matcher; uninstall preserves other hook handlers and unrelated CLI permission rules. Session transcripts across Antigravity CLI, App, and IDE are also included in `tokensave cost` and `tokensave status` token accounting (from 8.0.0-rc.3). See [Antigravity search guardrails](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/ANTIGRAVITY-SEARCH-GUARDRAILS.md) for supported and unsupported interception surfaces.
+Global Antigravity installs write `~/.gemini/config/mcp_config.json`, managed `always_on` steering rules at `~/.gemini/config/rules/tokensave.md`, a `PreToolUse` hook matching `run_command|grep_search|find_by_name` in `~/.gemini/config/hooks.json` (shared by the Antigravity CLI (`agy`), Antigravity App, and Antigravity IDE), and exact read-only `mcp(tokensave/<tool>)` allow rules in `~/.gemini/antigravity-cli/settings.json` for `agy` CLI, while cleaning up obsolete TokenSave-owned entries from `~/.gemini/antigravity/mcp_config.json` and `~/.gemini/antigravity-cli/plugins/tokensave.json`. Antigravity App and IDE manage MCP tool permissions in **Settings > Global Permissions** (matching `mcp(tokensave/<tool>)` or `mcp(tokensave/*)`), and Antigravity evaluates conflicts in `Deny > Ask > Allow` order. Project-local Antigravity installs write `.agents/mcp_config.json`, `.agents/rules/tokensave.md`, and `.agents/hooks.json` without modifying global CLI permissions. Reinstall upgrades legacy `run_command`-only hooks while preserving user handlers on their original matcher; uninstall preserves other hook handlers and unrelated CLI permission rules. Session transcripts across Antigravity CLI, App, and IDE are also included in `tokensave cost` and `tokensave status` token accounting (from 8.0.0-rc.3). See [Antigravity search guardrails](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/ANTIGRAVITY-SEARCH-GUARDRAILS.md) for supported and unsupported interception surfaces.
 
-`tokensave doctor --agent antigravity` checks the MCP registration, rules, hooks, and CLI permissions on disk. Add `--live-mcp` (incompatible with `--read-only`) to also run a live stdio MCP handshake (`initialize`, `tools/list`, and `tokensave_status` when indexed) against the active registration. To verify host-side discovery and model invocation, inspect `/mcp` in the CLI or **Manage MCP Servers** in the IDE, then observe a tool call in the session. Follow the [Antigravity MCP validation procedure](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/ANTIGRAVITY-MCP-VALIDATION.md) for a reproducible fixture and a direct stdio check.
+`tokensave doctor --agent antigravity` checks the MCP registration, rules, hooks, and CLI permissions on disk. Add `--live-mcp` (incompatible with `--read-only`) to also run a live stdio MCP handshake (`initialize`, `tools/list`, and `tokensave_status` when indexed) against the active registration. To verify host-side discovery and model invocation, inspect `/mcp` in the CLI or **Manage MCP Servers** in the IDE, then observe a tool call in the session. Follow the [Antigravity MCP validation procedure](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/ANTIGRAVITY-MCP-VALIDATION.md) for a reproducible fixture and a direct stdio check.
 
 Run the Codex local install from the repository root to register MCP in `.codex/config.toml`. Check the configured executable path before sharing the file with teammates. Open a new Codex session in a trusted project to load it. The user-level command installs the shell hook and global prompt rules. Doctor reports project MCP registration separately from user-level diagnostics.
 
@@ -120,6 +126,12 @@ Preview a project-local uninstall with `tokensave uninstall --local --dry-run`. 
 To accept or skip the Git hooks without a prompt, add `--git-hook yes` or `--git-hook no`. Use `tokensave githooks` to inspect them, or `tokensave githooks off` to remove them.
 
 For every `install` option, see [`tokensave install`](/reference/cli/#tokensave-install) in the CLI reference.
+
+## Herdr workspaces
+
+[Herdr](https://herdr.dev/tui/docs/agent-automation/) starts Codex in the selected pane’s working directory. Start Codex in the checkout you want to query and use its existing TokenSave registration. In Codex, run `/mcp` to check that TokenSave loaded. A registration with a fixed `tokensave serve --path` serves that path from every pane.
+
+Concurrent implicit MCP starts in the same checkout share the initial index build. A waiting server times out after 30 seconds. For a large checkout, or when automatic initialization is off, run `tokensave init --no-git-hook` before starting Codex. Initialize each linked worktree separately.
 
 ## What install writes for Claude Code
 
@@ -136,6 +148,10 @@ For every `install` option, see [`tokensave install`](/reference/cli/#tokensave-
 }
 ```
 
+### SessionStart hook
+
+On **8.0.0-rc.5**, the managed Claude Code hook restores TokenSave guidance at startup, after `/clear`, on resume and after compaction. It includes `tokensave tool` commands for sessions where the MCP tools are unavailable and explains when to use native search and reads. Run `tokensave install --agent claude` again (with `--local` for a project install), then start a new Claude Code session.
+
 ### PreToolUse hook
 
 The native `tokensave hook-pre-tool-use` command handles Agent, Grep, Glob, and Bash tool calls without requiring bash or jq. It blocks Explore agents, redirects eligible Grep tool searches to `tokensave_search`, and redirects path-shaped discovery (`Glob`, `find -name`, `fd --extension`) over code extensions to `tokensave_files`.
@@ -146,7 +162,7 @@ An Agent call with an explicit non-Explore `subagent_type` always passes. An unt
 
 **Bash text searches.** The Bash hook can suggest a scoped `tokensave_search` lookup for definitions when a simple `grep`, `rg`, or `ag` command names one indexed symbol and one file or directory. Scope is expressed using the MCP tool's path substring filter. The original Bash command runs with Claude Code's usual permissions and supplies the exact matches, line numbers, and shell output. When the MCP tool is missing, disconnected, or returns stale or incomplete results, use the Bash results directly. Explicit fixed-string searches, structural patterns, and compound Bash commands run without a symbol suggestion.
 
-When the target lies in another initialized project, such as a linked git worktree searched by absolute path from the main checkout, the suggestion names that project as `graph_root` and scopes `path_include` relative to it. A worktree nested inside the checkout uses its own index. Targets outside every initialized project get no suggestion.
+When the target lies in another initialized project, such as a linked git worktree searched by absolute path from the main checkout, the suggestion names that project as `graph_root` and scopes `path_include` relative to it. A linked worktree with its own index uses that index. See [Linked worktree indexes](/guides/indexing/#linked-worktree-indexes) for discovery when the worktree has no index. Targets outside every initialized project get no suggestion.
 
 Searches within a single JavaScript or TypeScript file can include a `const`, `let`, `var`, or `function` declaration prefix when the name is indexed.
 
@@ -166,7 +182,7 @@ Filters are read most-specific-first: an explicit `type` is authoritative, then 
 
 **Headless / subagent dispatch (`claude -p`).** Child processes dispatched by an orchestrating session inherit its `~/.claude/settings.json`, including this hook. To let a child run raw searches, set `TOKENSAVE_DISABLE_GREP_HOOK=1` in the child's environment -- the native binary honors it and passes every path (Grep, Glob, Bash, Agent) through, so there is no need for the blunt `--settings '{"hooks": {}}'` that strips *all* hooks. The guardrail never consults citation history, so it only ever redirects the symbol-shaped searches described above and steers untyped research fan-out; ordinary commands are unaffected whether the session is interactive or headless.
 
-**Native-search fallback.** The only state the guardrail keeps is the per-project native-search fallback. When `tokensave_search` fails, cannot run a query or finds nothing, its response says so (for `tokensave_search_batch`, per pattern, in a second text item after the JSON results), and the next native search for that same query is allowed once, within two minutes. Later searches go back to tokensave without manual intervention, whether or not the native search worked. When the hook itself cannot query an existing index, it lets the search through instead of denying it. Repeated provider failures start a cooldown, at first 30 seconds and doubling up to 10 minutes, during which native searches are not redirected. Grants never cross projects, and a grant the hook records under a session id is not used by another session. See [Debug diagnostics](/guides/troubleshooting/#debug-diagnostics).
+**Native-search fallback (8.0 release candidates).** The only state the guardrail keeps is the per-project native-search fallback. When `tokensave_search` fails, cannot run a query or finds nothing, its response says so (for `tokensave_search_batch`, per pattern, in a second text item after the JSON results), and the next native search for that same query is allowed once, within two minutes. Later searches go back to tokensave without manual intervention, whether or not the native search worked. When the hook itself cannot query an existing index, it lets the search through instead of denying it. Repeated provider failures start a cooldown, at first 30 seconds and doubling up to 10 minutes, during which native searches are not redirected. Grants never cross projects, and a grant the hook records under a session id is not used by another session. See [Debug diagnostics](/guides/troubleshooting/#debug-diagnostics).
 
 ### CLAUDE.md rules
 
@@ -217,7 +233,7 @@ tokensave doctor --caveman --agent claude --session-id <claude-session-id>
 
 This runs the normal `doctor` checks and adds a **Caveman compatibility** section. It also prints a JSON report per agent on stdout, so `tokensave doctor --caveman 2>/dev/null` gives only the JSON. The Caveman check reads files and changes nothing. A report separates installation (`absent`, `installed`, `partial` or `unsupported`) from activation in a session (`active`, `inactive` or `unknown`). A skill on disk only means that Caveman is available. Activation is reported only for a Claude Code session named with `--session-id`, and only when the plugin manifest names a Caveman release tokensave was checked against (4.0.1 and 4.1.0). tokensave then reads that session's `.caveman-sessions/<id>.mode` file. Caveman's machine-wide `.caveman-active` flag and its `defaultMode` setting never count as activation.
 
-Caveman's optional proxy or input compression can rewrite tool results after tokensave has returned them, and tokensave cannot prevent that. If you need exact results in a run, turn off lossy input compression with Caveman's own controls. `doctor --caveman` says so whenever a Caveman skill is found. The design notes and findings are in [Caveman compatibility](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/CAVEMAN-COMPATIBILITY.md).
+Caveman's optional proxy or input compression can rewrite tool results after tokensave has returned them, and tokensave cannot prevent that. If you need exact results in a run, turn off lossy input compression with Caveman's own controls. `doctor --caveman` says so whenever a Caveman skill is found. The design notes and findings are in [Caveman compatibility](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/CAVEMAN-COMPATIBILITY.md).
 
 ## Using Auto Ontology with an agent
 
@@ -251,5 +267,5 @@ organization-managed settings still apply.
 
 The launcher's MCP settings apply to this session. It invokes TokenSave in the
 project you started from and passes the two server definitions directly to the
-client. See the [interoperability evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/AUTO-ONTOLOGY-EVALUATION.md)
+client. See the [interoperability evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/AUTO-ONTOLOGY-EVALUATION.md)
 for deployment requirements and the offline OKF workflow.

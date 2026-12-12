@@ -16,7 +16,9 @@ and compiler. A build from a Git checkout reports the checked-out commit; a
 crates.io install (`cargo install tokensave`) reports the release commit that
 Cargo recorded in the published package, with a `-dirty` suffix if the
 package was made from uncommitted changes. When neither is available, as in a
-source archive without that record, the commit is `unknown`.
+source archive without that record, the commit is `unknown`. On 8.0.0-rc.5, the
+`install-method` line summarizes the detected installer and its evidence, for
+example `cargo (verified record)`.
 
 Use `tokensave tool --help` or `tokensave help tool` for the tool subcommand's
 help, and `tokensave tool <name> --help` for a specific tool's parameters.
@@ -103,7 +105,7 @@ another directory needs `--rebase-root`. Each document is checked against the
 current sources, including a hash comparison when the SCIP index contains
 document text. Stale, unindexed or malformed documents are skipped and
 counted. See the
-[SCIP evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/scip/README.md)
+[SCIP evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/scip/README.md)
 for the format mapping, limits, and write-enabled fixture experiment.
 
 ## Dependency advisory reachability
@@ -184,7 +186,7 @@ Run `tokensave sync` to bring a stale file up to date.
 | `auto_init` | `~/.tokensave/config.toml` | `true` (default): a git repository with no index is initialized by a pathless `sync` (the `post-commit` and `post-merge` hooks) or by `serve`. `false`: run `tokensave init` yourself. |
 | `TOKENSAVE_AUTO_INIT` | environment | Overrides `auto_init` for one run. `0`, `false`, `no`, `off` or empty turn it off; any other value turns it on. |
 
-See [Automatic initialization](/guides/indexing/#automatic-initialization) for the guards that apply.
+See [Automatic initialization](/guides/indexing/#automatic-initialization) for the guards that apply. On 8.0.0-rc.5, the project setting `share_with_worktrees` defaults to `false`. Set it to `true` in the enclosing checkout to let uninitialized nested linked worktrees borrow its index. See [Linked worktree indexes](/guides/indexing/#linked-worktree-indexes).
 
 ## Settings for tool approvals
 
@@ -226,7 +228,7 @@ See [Opt-in filesystem watcher](/guides/indexing/#opt-in-filesystem-watcher) for
 
 ## Detailed command reference
 
-This reference follows the upstream [CLI definitions](https://github.com/tokensave-dev/tokensave-cli/blob/master/src/cli.rs) (source snapshot `0baad0619f4a`, a blob identifier rather than a release version). Installed releases may differ; run `tokensave --help` and `tokensave COMMAND --help` to confirm availability. Square brackets denote optional arguments; uppercase placeholders are values to replace. Run project commands from the repository root unless passing an explicit project path. Quote paths containing spaces on all platforms. Internal hooks and worker commands are deliberately excluded from the public interface.
+This reference tracks [stable 7.19.1](https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.1/src/cli.rs) and identifies differences in [8.0.0-rc.5](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/src/cli.rs). Run `tokensave --help` and `tokensave COMMAND --help` to confirm the options in your installation. Square brackets denote optional arguments; uppercase placeholders are values to replace. Run project commands from the repository root unless passing an explicit project path. Quote paths containing spaces on all platforms. Internal hooks and worker commands are deliberately excluded from the public interface.
 
 ### Command index
 
@@ -918,7 +920,7 @@ tokensave channel [--standalone] [CHANNEL]
 
 | Argument or option | Meaning | Default / constraints |
 | --- | --- | --- |
-| `--standalone` | Verify and switch a standalone binary downloaded from GitHub | Off unless supplied; Requires `--channel` |
+| `--standalone` | Verify and switch a standalone binary downloaded from GitHub | Off unless supplied; Requires `CHANNEL` |
 | `CHANNEL` | Target channel: "stable" or "beta" (omit to show current) | Optional |
 
 **Example**

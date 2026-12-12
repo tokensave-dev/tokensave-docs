@@ -144,12 +144,12 @@ sequenceDiagram
 ```mermaid
 flowchart TB
     accTitle: How the MCP server picks its default project
-    accDescr: If serve was started with --path, the server uses the project at that path, or has no default project if that folder has no index. Otherwise it walks up from the working directory to the nearest .tokensave directory, initializing a git repository first when auto_init allows it. If that finds nothing, it tries the main checkout of a linked worktree, then a project registered in global.db, then the roots the agent sends in initialize. If none matches, the server runs with no default project, and each call must name a project with graph_root or come from an agent that reports its roots.
+    accDescr: If serve was started with --path, the server uses the project at that path, or has no default project if that folder has no index. Otherwise it looks for an index that owns the working directory, respecting repository and worktree boundaries. It initializes the checkout when auto_init allows it. If it cannot open that project, it tries the equivalent path in the main checkout of a linked worktree, then a project registered in global.db, then the roots the agent sends in initialize. If none matches, the server runs with no default project, and each call must name a project with graph_root or come from an agent that reports its roots.
 
     start(["tokensave serve"])
     path["--path given?"]
-    walk["Index above the<br/>working directory?"]
-    wt["Linked worktree of<br/>an indexed checkout?"]
+    walk["Open local index<br/>or auto-init?"]
+    wt["Index at main<br/>checkout path?"]
     reg["Registered project<br/>matches?"]
     roots["initialize roots<br/>match a project?"]
     explicit(["That project,<br/>or none"])
@@ -169,7 +169,7 @@ flowchart TB
     roots -->|yes| found
 ```
 
-- **Usually the working directory decides.** Agents start the server in the project folder, so the nearest `.tokensave/` above it is the project. From a subfolder, the server still finds the project root and limits listings to that subfolder by default.
+- **Usually the working directory decides.** Agents usually start the server inside the checkout they want to query. TokenSave discovers its index using the [repository and worktree boundaries](/guides/indexing/#linked-worktree-indexes). From a subfolder, the server still finds the project root and limits listings to that subfolder by default.
 - **Fallbacks** cover agents that start servers from another folder, such as an editor launched from your home directory: the main checkout of a linked worktree, a project registered in `~/.tokensave/global.db` (the only one, or the one that contains or sits under the working directory), and the `roots` some agents send in `initialize`.
 - **No default project is not an error.** The server keeps running. A call can still name any indexed project with `graph_root`, and an agent that supports MCP roots is answered from the project that contains them. See [Which project a call answers](/reference/mcp/#which-project-a-call-answers).
 
@@ -380,7 +380,7 @@ flowchart TB
 
 - **Tracking is near instant**: copying the ancestor's database is cheap, and the next sync parses only changed files.
 - **Untracked branches borrow, never write.** An untracked branch is answered from the nearest tracked ancestor's index, read-only, with a warning that suggests `tokensave branch add`. [Automatic tracking](/guides/multi-branch/#automatic-branch-tracking-v730) (on by default) tracks new branches as you check them out.
-- **Worktrees are separate checkouts.** Each linked worktree can have its own index (`tokensave init` in the worktree). A worktree nested inside the main checkout borrows the main index until it has one, with a notice on each response. This lets several agents work in parallel, each in its own worktree.
+- **Worktrees are separate checkouts.** Run `tokensave init` in each worktree to give every agent its own index. On 7.19.1, an uninitialized nested worktree can borrow its enclosing checkout’s index. Starting with 8.0.0-rc.5, that discovery behavior requires `share_with_worktrees`. See [Linked worktree indexes](/guides/indexing/#linked-worktree-indexes).
 
 ## Where to go next
 

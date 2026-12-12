@@ -3,7 +3,7 @@ title: Configuration
 description: Configure project indexing and agent integrations without sharing secrets.
 ---
 
-TokenSave works with defaults after installation. Keep project-specific indexing choices in `.tokensave/config.json`; machine-wide preferences belong in `~/.tokensave/config.toml`. Avoid committing generated database files.
+TokenSave works with defaults after installation. Keep project-specific indexing choices in `.tokensave/config.json`; machine-wide preferences belong in `~/.tokensave/config.toml`. For release candidates, the default project configuration path is `.tokensave/beta/config.json`. If you [relocate project state](/guides/indexing/#keeping-state-outside-the-repository), edit the `config.json` in the effective state directory. Avoid committing generated database files.
 
 ## Project exclusions
 

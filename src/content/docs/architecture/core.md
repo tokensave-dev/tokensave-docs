@@ -3,10 +3,10 @@ title: Core engine & shared crates
 description: How TokenSave splits its engine, MCP layer, CLI, native plugins and benchmark suite across repositories in the tokensave-dev organization.
 ---
 
-From **TokenSave 8.0**, TokenSave's architecture is split across modular Rust crates and repositories in the [`tokensave-dev`](https://github.com/tokensave-dev) organization so the CLI, native agent plugins and standalone benchmark suite share one engine and one MCP implementation without duplicating code. See [How TokenSave works](/architecture/overview/#inside-the-binary) for how the layers interact at runtime.
+In the **TokenSave 8.0 release candidates**, TokenSave's architecture is split across modular Rust crates and repositories in the [`tokensave-dev`](https://github.com/tokensave-dev) organization so the CLI, native agent plugins and standalone benchmark suite share one engine and one MCP implementation without duplicating code. See [How TokenSave works](/architecture/overview/#inside-the-binary) for how the layers interact at runtime.
 
 - **TokenSave 7.x** (`7.19.1`, the current stable release) compiles the engine, MCP server and CLI into a single `tokensave` crate.
-- **TokenSave 8.0** release candidates (`8.0.0-rc.3`) consume [`tokensave-core`](https://crates.io/crates/tokensave-core) and [`tokensave-mcp`](https://crates.io/crates/tokensave-mcp) from crates.io.
+- **TokenSave 8.0.0-rc.5** uses [`tokensave-core` 0.1.8](https://crates.io/crates/tokensave-core/0.1.8) and [`tokensave-mcp` 0.2.5](https://crates.io/crates/tokensave-mcp/0.2.5) from crates.io.
 
 ## Shared crates
 
