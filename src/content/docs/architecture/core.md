@@ -17,6 +17,7 @@ In the **TokenSave 8.0 release candidates**, TokenSave's architecture is split a
 - Syntactic extraction across [50+ languages](/guides/languages/) (`lite`, `medium` and `full` Cargo feature tiers)
 - Cross-file reference resolution with provenance
 - The local libSQL code graph, multi-branch indexes and git worktree awareness
+- Checkout identity: a worktree is identified by its Git common directory and its top-level folder, so each one keeps its own index ([ADR 0001](https://github.com/tokensave-dev/tokensave-core/blob/main/docs/adr/0001-repository-scoped-engine.md))
 - Content-addressed incremental sync
 - Graph traversal, lexical symbol search and ranked context assembly
 
