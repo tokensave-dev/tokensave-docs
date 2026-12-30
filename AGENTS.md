@@ -68,6 +68,13 @@ Architecture and behavior diagrams are Mermaid code blocks (```` ```mermaid ````
 - **Mobile menu.** `MobileMenuFooter.astro` closes the mobile menu when a section link of the current page is tapped, since that link only scrolls.
 - **Check them after building.** `npm run anchors` (run by CI after `npm run build`) fails on any internal `#section` link in the built site, including sidebar and table-of-contents links, whose target heading does not exist.
 
+## Organization-wide pull request reviews
+
+When asked to review pull requests across `tokensave-dev`, enumerate open
+pull requests in every repository in the organization and apply any filters
+the requester specified. Submit reviews through GitHub's built-in pull
+request review feature.
+
 ## Organization-wide GitHub issue label colors
 
 When creating, applying or maintaining issue labels in any `tokensave-dev`
